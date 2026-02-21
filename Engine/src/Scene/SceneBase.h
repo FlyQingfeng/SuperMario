@@ -12,7 +12,12 @@
 #include "DefType.h"
 #include "raylib.h"
 #include "Actor/ClassFactory.h"
+// #include "Graphics/Camera.h"
 
+
+namespace Engine {
+    class GameBase;
+}
 
 namespace Engine {
     class GameObject;
@@ -25,7 +30,7 @@ namespace Engine {
         Ref<T> createGameObject(const std::string& name, Args&&... args) {
             static_assert(std::is_base_of_v<GameObject, T>, "T 必须继承自 GameObject ");
             //如果已经有该名字的物体
-            if (gamObjects_.find(name) != gamObjects_.end()) {
+            if (gameObjects_.find(name) != gameObjects_.end()) {
                 return nullptr;
             }
             auto objptr = new T(std::forward<Args>(args)...);
@@ -37,7 +42,7 @@ namespace Engine {
                 gameObjectTypeNumMap_[type_str]=0;
             }
             gameObjectTypeNumMap_[type_str]++;
-            gamObjects_[name] = obj;
+            gameObjects_[name] = obj;
             return obj;
         }
         Ref<GameObject> createGameObjectByType(const std::string& type_name);
@@ -45,7 +50,8 @@ namespace Engine {
         bool destroyGameObject(const std::string& name);
         bool destroyGameObject(Ref<GameObject> obj);
 
-        SceneBase() = default;
+        SceneBase(Engine::GameBase *gameBase);
+
         virtual bool init();
         virtual void update(double deltaTime);
         virtual void render();
@@ -55,14 +61,13 @@ namespace Engine {
 
         int getGameObjectNum();
         int getGameObjectNum(const std::string& type_name);
+
+        virtual Engine::GameBase* getGame();
     protected:
         std::unordered_map<std::string,int> gameObjectTypeNumMap_;
-        std::unordered_map<std::string,Ref<Engine::GameObject>> gamObjects_;
+        std::unordered_map<std::string,Ref<Engine::GameObject>> gameObjects_;
 
-
-        Camera2D camera_;
-        Ref<Engine::Actor> player_;
-
+        Engine::GameBase* gameBase_=nullptr;
     };
 
 }

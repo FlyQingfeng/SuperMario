@@ -5,19 +5,19 @@
 #include "Player.h"
 
 bool Player::init() {
-    return Actor::init();
+    return Sprite::init();
 }
 
 void Player::update(float deltaTime) {
-    Actor::update(deltaTime);
+    Sprite::update(deltaTime);
 }
 
 void Player::render() {
-    Actor::render();
+    Sprite::render();
 }
 
 void Player::destroy() {
-    Actor::destroy();
+    Sprite::destroy();
 }
 
 Player::~Player() {

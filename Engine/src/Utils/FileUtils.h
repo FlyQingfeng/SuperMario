@@ -6,6 +6,7 @@
 #include <sstream>
 #include <filesystem>
 #include "cJSON.h"
+#include "ThirdParty/JsonWrapper.h"
 
 namespace Engine {
 
@@ -29,7 +30,7 @@ namespace Engine {
         static bool AppendText(const std::string& path, const std::string& content);
 
         // JSON 支持
-        static cJSON* LoadJSON(const std::string& path);
+        static Engine::Json::JsonValue LoadJSON(const std::string &path);
         static bool SaveJSON(const std::string& path, cJSON* root, bool formatted = true);
 
         // 路径工具

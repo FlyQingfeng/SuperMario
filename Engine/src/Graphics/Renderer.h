@@ -9,6 +9,8 @@
 #include "raylib.h"
 #include <string>
 
+#include "Camera.h"
+
 namespace Engine {
 
     class Renderer {
@@ -20,8 +22,10 @@ namespace Engine {
         static void DrawCircle(int centerX, int centerY, int radius, Color color);
 
         // 相机支持
-        static void BeginMode2D(Camera2D camera);
+        static void BeginMode2D(Engine::Camera2D camera);
         static void EndMode2D();
+    private:
+        Engine::Camera2D camera_;
     };
 
 } // namespace Engine

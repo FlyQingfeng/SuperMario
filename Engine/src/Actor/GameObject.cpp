@@ -3,40 +3,35 @@
 #include "Scene/SceneBase.h"
 #include <iostream>
 
+#include "Component/Component.h"
+
 namespace Engine {
 
 GameObject::GameObject()
-    :GameObject({0,0})
-{
-
-}
-
-GameObject::GameObject(Vector2 pos)
     : name_("")
-    , position_(pos)
-    , size_{1.0f, 1.0f}
-    , scale_{1.0f, 1.0f}
-    , rotation_(0.0f)
-    , color_(WHITE)
     , active_(true)
     , markedForDestroy_(false)
-    , transform_({1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1})  // 单位矩阵
 {
 #ifdef ENGINE_DEBUG
-    ENGINE_LOG_DEBUG("[GameObject] Created: %s", name_.c_str());
+    ENGINE_LOG_DEBUG("[GameObject] Created: {}", name_);
 #endif
 }
+
 
 GameObject::~GameObject() {
 #ifdef ENGINE_DEBUG
-    ENGINE_LOG_DEBUG("[GameObject] Destroyed: %s", name_.c_str());
+    ENGINE_LOG_DEBUG("[GameObject] Destroyed: {}", name_);
 #endif
+}
+
+void GameObject::setName(const std::string &name) {
+    name_ = name;
 }
 
 // ============ 初始化 ============
 bool GameObject::init() {
 #ifdef ENGINE_DEBUG
-    ENGINE_LOG_DEBUG("[GameObject] Init: %s", name_.c_str());
+    ENGINE_LOG_DEBUG("[GameObject] Init: {}", name_);
 #endif
     return true;
 }
@@ -50,14 +45,6 @@ void GameObject::update(float deltaTime) {
 // ============ 渲染 ============
 void GameObject::render() {
     if (!active_) return;
-
-    // 基类绘制一个矩形表示对象
-    DrawRectangleRec(getBounds(), color_);
-
-#ifdef ENGINE_DEBUG
-    // Debug 模式绘制边界框
-    DrawRectangleLinesEx(getBounds(), 1, GREEN);
-#endif
 }
 
 // ============ 销毁 ============
@@ -68,38 +55,50 @@ void GameObject::destroy() {
 #endif
 }
 
-// ============ 变换 ============
-void GameObject::translate(float dx, float dy) {
-    position_.x += dx;
-    position_.y += dy;
+bool GameObject::addComponent(Ref<Engine::Component> component) {
+    if (!component) return false;
+    std::string type_name = component->getComponentTypeName().data();
+    if (component_type_map_.find(type_name) != component_type_map_.end()) {
+        component_type_map_[type_name]=std::vector<Ref<Component>>();
+    }
+    int index = component_type_map_[type_name].size();
+    std::string component_name= type_name;
+    if (index != 0) {
+        component_name += std::to_string(index);
+    }
+    return addComponent(component_name, component);
 }
 
-void GameObject::scale(float sx, float sy) {
-    scale_.x *= sx;
-    scale_.y *= sy;
-    size_.x *= sx;
-    size_.y *= sy;
-}
+bool GameObject::addComponent(std::string name, Ref<Engine::Component> component) {
+    if (!component) return false;
 
-// ============ 碰撞 ============
-Rectangle GameObject::getBounds() const {
-    return {
-        position_.x,
-        position_.y,
-        size_.x * scale_.x,
-        size_.y * scale_.y
-    };
-}
-
-bool GameObject::checkCollision(const GameObject* other) const {
-    if (!other || !active_ || !other->active_) {
+    if (components_.find(name) != components_.end()) {
         return false;
     }
-
-    Rectangle myBounds = getBounds();
-    Rectangle otherBounds = other->getBounds();
-
-    return CheckCollisionRecs(myBounds, otherBounds);
+    components_[name] = std::move(component);
+    if (component_type_map_.find(name) != component_type_map_.end()) {
+        component_type_map_[name]=std::vector<Ref<Component>>();
+    }
+    component_type_map_[components_[name]->getComponentTypeName().data()].push_back(components_[name]);
+    return true;
 }
 
+void GameObject::removeComponent(const std::string &name) {
+    if (components_.find(name) != components_.end()) {
+        auto component = components_[name];
+        components_.erase(name);
+        component_type_map_[component->getComponentTypeName().data()].erase(std::find(component_type_map_[component->getComponentTypeName().data()].begin(), component_type_map_[component->getComponentTypeName().data()].end(), component));
+    }
+}
+
+int GameObject::getComponentNum() {
+    return components_.size();
+}
+
+Ref<Component> GameObject::getComponent(const std::string &name) {
+    if (components_.find(name) != components_.end()) {
+        return components_[name];
+    }
+    return nullptr;
+}
 } // namespace Engine

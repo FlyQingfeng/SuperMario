@@ -6,32 +6,31 @@
 #define SUPERMARIO_GAME_H
 
 
-#include "Engine.h"
+#include <Engine.h>
 #include <vector>
 #include <memory>
 
 namespace Game {
-
-    class SuperMarioGame {
+    class SuperMarioGame: public Engine::GameBase {
     public:
         SuperMarioGame();
-        ~SuperMarioGame();
+        ~SuperMarioGame() override;
 
-        bool initialize();
-        void update();
-        void render();
-        void shutdown();
+        bool initialize() override;
 
-    private:
-        void loadAssets();
-        Ref<Engine::SceneBase> loadLevel(const std::string& name);
-        void handleInput();
+        void update(float deltaTime) override;
 
-        // 资源
-        Texture2D playerTexture;
-        Texture2D tilesetTexture;
+        void render() override;
 
-        Ref<Engine::SceneBase> currenScenes_;
+        void renderUi() override;
+
+        void shutdown() override;
+
+        Engine::Camera2D & getCamera2D();
+    protected:
+        void loadAssets() override;
+        Ref<Engine::SceneBase> loadLevel(const std::string &name) override;
+        Engine::Camera2D camera2d_;
 
     };
 

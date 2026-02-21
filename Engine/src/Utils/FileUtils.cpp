@@ -2,6 +2,8 @@
 #include "Engine.h"
 #include <filesystem>
 
+#include "ThirdParty/JsonWrapper.h"
+
 namespace Engine {
 
 std::ifstream FileUtils::OpenRead(const std::string& path) {
@@ -83,14 +85,14 @@ bool FileUtils::WriteAllText(const std::string& path, const std::string& content
     
     std::ofstream file = OpenWrite(path);
     if (!file.is_open()) {
-        ENGINE_LOG_ERROR("无法创建文件：%s", path.c_str());
+        ENGINE_LOG_ERROR("无法创建文件：{}", path.c_str());
         return false;
     }
     
     file << content;
     file.close();
     
-    ENGINE_LOG_INFO("写入文件：%s", path.c_str());
+    ENGINE_LOG_INFO("写入文件：{}", path.c_str());
     return true;
 }
 
@@ -107,20 +109,20 @@ bool FileUtils::AppendText(const std::string& path, const std::string& content) 
     return true;
 }
 
-cJSON* FileUtils::LoadJSON(const std::string& path) {
+Engine::Json::JsonValue FileUtils::LoadJSON(const std::string &path) {
     std::string content = ReadAllText(path);
     if (content.empty()) {
         ENGINE_LOG_ERROR("JSON 文件为空或读取失败： %s", path.c_str());
-        return nullptr;
+        return Json::JsonValue();
     }
     
-    cJSON* root = cJSON_Parse(content.c_str());
-    if (!root) {
+    Json::JsonValue root = Json::JsonParser::parse(content);
+    if (root.isNull()) {
         ENGINE_LOG_ERROR("JSON 解析失败： %s", path.c_str());
-        return nullptr;
+        return Json::JsonValue();
     }
     
-    ENGINE_LOG_DEBUG("JSON 加载成功： %s \n %s", path.c_str(),content.c_str());
+    ENGINE_LOG_DEBUG("JSON 加载成功： %s \n %s", root.toString().c_str(),content.c_str());
     return root;
 }
 

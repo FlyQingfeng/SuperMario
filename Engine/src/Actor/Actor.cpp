@@ -15,9 +15,6 @@ namespace Engine {
 
     void Actor::render() {
         GameObject::render();
-        if (texture_.id!=0) {
-            DrawTextureEx( texture_, getPosition(), getRotation(), 1, getColor());
-        }
     }
 
     void Actor::destroy() {

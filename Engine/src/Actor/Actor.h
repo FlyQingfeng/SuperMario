@@ -9,8 +9,8 @@
 
 namespace Engine {
     class Actor : public Engine::GameObject{
-        // DECLARE_GAMEOBJECT_CLASS(Actor);
         DECLARE_GAMEOBJECT_CLASS_AS(Actor,"Actor");
+        REGISTER_CLASS(Engine::GameObject,Actor);
 
     public:
         // 显式声明继承基类的构造函数
@@ -25,7 +25,7 @@ namespace Engine {
 
         void destroy() override;
 
-
+        Actor()=default;
         ~Actor() override = default;
     private:
 

@@ -3,7 +3,7 @@
 //
 
 #include "Engine.h"
-
+#include <format>
 #include "raylib.h"
 namespace Engine {
     GameEngine & GameEngine::getEngine() {
@@ -16,11 +16,12 @@ namespace Engine {
 
 #ifdef ENGINE_DEBUG
         setTraceLogLevel(LOG_DEBUG);
+        // 初始化日志系统
+        Engine::Logger::getInstance().initialize("game.log", Engine::LogLevel::DEBUG);
 #else
         setTraceLogLevel(LOG_NONE)
+        Engine::Logger::getInstance().initialize("game.log", Engine::LogLevel::INFO);
 #endif
-
-
 
         return true;
     }

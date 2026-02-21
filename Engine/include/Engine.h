@@ -44,9 +44,6 @@ namespace Engine {
         static float getDeltaTime();
         static int getScreenWidth();
         static int getScreenHeight();
-
-    private:
-
     };
 
 
@@ -96,14 +93,18 @@ using Engine::FileUtils;
 // 场景
 using Engine::SceneBase;
 
+using namespace Engine::Json;
 
-#include "cJSON.h"
+
+#include  "ThirdParty/JsonWrapper.h"
 #include "raylib.h"
 #include "raymath.h"
 
 #include "DefType.h"
 
+#include "GameBase.h"
 
+using Engine::GameBase;
 
 
 #endif //SUPERMARIO_ENGINE_H

@@ -15,47 +15,35 @@ namespace Game {
     SuperMarioGame::~SuperMarioGame() {}
 
     bool SuperMarioGame::initialize() {
-        //  π”√“˝«ÊµƒŒƒº˛π§æﬂº”‘ÿ≈‰÷√
-        std::string configPath = std::string(ASSETS_PATH) + "/data/config.json";
-
-        if (Engine::FileUtils::Exists(configPath)) {
-            cJSON* config = Engine::FileUtils::LoadJSON(configPath);
-            // Ω‚Œˆ≈‰÷√...
-            cJSON_Delete(config);
-        }
-
-        //  π”√“˝«Êµƒ“Ù∆µπ‹¿Ì∆˜
-        Engine::AudioManager::Instance().Initialize();
-        Engine::AudioManager::Instance().LoadSound("jump",
-            std::string(ASSETS_PATH) + "/audio/jump.wav");
-        Engine::AudioManager::Instance().LoadMusic(
-            std::string(ASSETS_PATH) + "/audio/bgm.mp3");
-        Engine::AudioManager::Instance().PlayMusic();
-
-        // º”‘ÿ◊ ‘¥
-        loadAssets();
-
-        currenScenes_ = loadLevel("level_1");
-
+        GameBase::initialize();
+        camera2d_=Engine::Camera2D({0,0}, 0, {0,0}, 1);
         return true;
     }
 
-    void SuperMarioGame::update() {
-        // ∏¸–¬“Ù¿÷
+    void SuperMarioGame::update(float deltaTime) {
+        GameBase::update(deltaTime);
+        // Êõ¥Êñ∞Èü≥‰πê
         Engine::AudioManager::Instance().UpdateMusic();
-
-        // ¥¶¿Ì ‰»Î
-        handleInput();
-
     }
 
+
+
     void SuperMarioGame::render() {
-        //  π”√“˝«Êµƒ‰÷»æ∆˜
-        Engine::Renderer::ClearBackground(RAYWHITE);
+        static float x=0;
+        x++;
+        camera2d_.setPostion({x, 0});
 
-        // ªÊ÷∆ UI
-        // Renderer::DrawTexture()
+        Renderer::BeginMode2D(camera2d_);
+        GameBase::render();
+        Renderer::EndMode2D();
+        renderUi();
+    }
 
+    void SuperMarioGame::renderUi() {
+        GameBase::renderUi();
+        Engine::Renderer::DrawText(
+            std::format("pos:{},{}", camera2d_.getPosition().x, camera2d_.getPosition().y),10,10, 20, DARKGRAY
+        );
         int offset_y=50;
         Engine::Renderer::DrawText(
             "1   PLAYER GAME",
@@ -66,53 +54,33 @@ namespace Game {
             Engine::getScreenWidth()/2 - MeasureText("Super Mario", 20)/2, Engine::getScreenHeight()/2 - 20+offset_y+40, 20, DARKGRAY
         );
 
-        // std::cout << "Super Mario" << std::endl;
     }
 
     void SuperMarioGame::shutdown() {
+        GameBase::shutdown();
         Engine::AudioManager::Instance().Shutdown();
+    }
 
-        // –∂‘ÿ◊ ‘¥
-        UnloadTexture(playerTexture);
-        UnloadTexture(tilesetTexture);
+    Engine::Camera2D & SuperMarioGame::getCamera2D() {
+        return camera2d_;
     }
 
     void SuperMarioGame::loadAssets() {
+        GameBase::loadAssets();
+        currenScenes_=loadLevel("level_1");
     }
 
     Ref<Engine::SceneBase> SuperMarioGame::loadLevel(const std::string &name) {
         std::string levelPath = std::string(ASSETS_PATH) + "/data/maps/" + name + ".json";
-        ENGINE_LOG_DEBUG("%s",levelPath.c_str());
+        ENGINE_LOG_DEBUG("ÂÖ≥Âç°Ë∑ØÂæÑ: %s",levelPath.c_str());
         if (Engine::FileUtils::Exists(levelPath)) {
-            cJSON* level_json = Engine::FileUtils::LoadJSON(levelPath);
-
-            Ref<GameLevel> level = std::make_shared<GameLevel>(level_json);
+            Engine::Json::JsonValue level_json = Engine::FileUtils::LoadJSON(levelPath);
+            Ref<GameLevel> level = std::make_shared<GameLevel>(this,level_json.toObject());
             level ->init();
-
-            cJSON_Delete(level_json);
             return level;
+        }else {
+            ENGINE_LOG_ERROR("ÂÖ≥Âç°Êú™ÊâæÂà∞:%s", levelPath.c_str());
         }
         return nullptr;
     }
-
-
-    void SuperMarioGame::handleInput() {
-        // “Ù¡øøÿ÷∆
-        if (IsKeyPressed(KEY_UP)) {
-            Engine::AudioManager::Instance().SetMasterVolume(
-                Engine::AudioManager::Instance().GetMasterVolume() + 0.1f
-            );
-        }
-        if (IsKeyPressed(KEY_DOWN)) {
-            Engine::AudioManager::Instance().SetMasterVolume(
-                Engine::AudioManager::Instance().GetMasterVolume() - 0.1f
-            );
-        }
-
-        // ÕÊº“ ‰»Î
-        if (IsKeyPressed(KEY_SPACE)) {
-            Engine::AudioManager::Instance().PlaySound("jump");
-        }
-    }
-
 } // namespace Game

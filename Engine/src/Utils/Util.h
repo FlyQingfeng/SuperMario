@@ -25,6 +25,20 @@ namespace Engine {
         }
 
     };
+
+    class Timer
+    {
+    public:
+        Timer();
+        ~Timer();
+        void start(int interval, std::function<void(void)> func, bool loop);
+        void stop();
+
+    private:
+        std::thread thread_;
+        bool b_running_= false;
+
+    };
 }
 
 

@@ -17,17 +17,24 @@ int main() {
     }
 
     // ============ 游戏主循环 ============
+    float lastTime = 0.0f;
+    float deltaTime = 0.0f;
     while (!Engine::shouldClose()) {
         // 引擎更新
         Engine::update();
-
         // 游戏更新
-        game.update();
+        game.update(deltaTime);
+        // ENGINE_LOG_DEBUG("%f", deltaTime);
 
         // 绘制
         Engine::beginDraw();
         game.render();
         Engine::endDraw();
+
+
+        float currentTime = GetTime();
+        deltaTime = currentTime - lastTime;
+        lastTime = currentTime;
     }
 
     // ============ 清理 ============

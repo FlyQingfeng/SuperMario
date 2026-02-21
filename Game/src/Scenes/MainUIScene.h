@@ -9,6 +9,8 @@
 
 class MainUIScene : public Engine::SceneBase{
 public:
+    using Engine::SceneBase::SceneBase;
+
     bool init() override;
 
     void update(double deltaTime) override;

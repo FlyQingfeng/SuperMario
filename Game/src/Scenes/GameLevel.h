@@ -5,13 +5,17 @@
 #ifndef SUPERMARIOPROJECT_LEVEL1_H
 #define SUPERMARIOPROJECT_LEVEL1_H
 #include <unordered_map>
-
+#include "Game/Game.h"
 #include "Scene/SceneBase.h"
-#include "cJSON.h"
+#include "ThirdParty/JsonWrapper.h"
+
+namespace Game {
+    class SuperMarioGame;
+}
 
 class GameLevel : public Engine::SceneBase{
 public:
-    GameLevel(cJSON *json);
+    GameLevel(Engine::GameBase *gameBase,Engine::Json::JsonObject json);
 
     bool init() override;
 
@@ -23,14 +27,31 @@ public:
 
     ~GameLevel() override;
 
+    Game::SuperMarioGame * getGame() override;
+
 protected:
     void loadGameObjectForJson();
+
+    template<class T>
+    void loadGameObjectsForJson(std::string type_name, Engine::Json::JsonObject json) {
+        Engine::Json::JsonArray ground_array = json.get(type_name).toArray();
+        for (int i = 0; i < ground_array.size(); i++) {
+            auto json_obj = ground_array.get(i).toObject();
+            ENGINE_LOG_DEBUG("json : {}", json_obj.toString().c_str());
+            Vector2 pos;
+            pos = Vector2({(float)json_obj.get("x").asInt(), (float)json_obj.get("y").asInt()});
+            ENGINE_LOG_DEBUG("pos : ({},{})",pos.x, pos.y);
+            Vector2 size = Vector2{};
+            size.x = json_obj.get("width").asInt();
+            size.y = json_obj.get("height").asInt();
+            Ref<T> obj = createGameObject<T>(type_name + std::to_string(i),pos, size);
+            obj->setPosition(pos.x, pos.y);
+        }
+    }
 private:
-    cJSON *level_json_;
-    std::vector<Ref<Engine::GameObject>> gameObjects_;
-
-
-
+    //背景 图
+    Texture2D tilesetTexture_;
+    Engine::Json::JsonObject level_json_;
 };
 
 
