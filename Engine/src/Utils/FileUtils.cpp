@@ -160,4 +160,17 @@ std::string FileUtils::Combine(const std::string& path1, const std::string& path
     return (std::filesystem::u8path(path1) / path2).string();
 }
 
+std::vector<std::filesystem::path> FileUtils::GetAllFiles(const std::string &path) {
+    if (!std::filesystem::exists(path)) {
+        ENGINE_LOG_ERROR("目录不存在：{}", path.c_str());
+        return std::vector<std::filesystem::path>();
+    }
+    std::vector<std::filesystem::path> files;
+    for (const auto& entry : std::filesystem::directory_iterator(path)) {
+        if (entry.is_regular_file()) {
+            files.push_back(entry.path());
+        }
+    }
+    return files;
+}
 } // namespace Engine

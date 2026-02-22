@@ -6,7 +6,9 @@
 
 
 bool Engine::Sprite::init() {
-    return GameObject::init();
+    GameObject::init();
+    paper2D_=loadPaper2D();
+    return true;
 }
 
 void Engine::Sprite::update(float deltaTime) {
@@ -15,6 +17,9 @@ void Engine::Sprite::update(float deltaTime) {
 
 void Engine::Sprite::render() {
     GameObject::render();
+    if (paper2D_.id != 0) {
+        DrawTextureEx(paper2D_, position_, rotation_, scale_.x, color_);
+    }
 #ifdef ENGINE_DEBUG
     DrawRectangleLinesEx( getBounds(), 1, YELLOW);
     DrawText(name_.c_str(), position_.x, position_.y, 20, BLUE);
@@ -71,4 +76,8 @@ Engine::Sprite::Sprite(Vector2 pos, Vector2 size, Vector2 scale, float rotation,
       rotation_(rotation),
       color_(color)
 {
+}
+
+Texture Engine::Sprite::loadPaper2D() {
+    return paper2D_;
 }

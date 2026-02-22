@@ -29,7 +29,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 target_compile_definitions(${PROJECT_NAME} PRIVATE
         $<$<CONFIG:Debug>:GAME_DEBUG>
         GAME_VERSION="${PROJECT_VERSION}"
-        ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../assets"
+        GAME_ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../assets"
+        GAME_RESOURCES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../assets/resources"
 )
 
 # ============ MSVC 特定设置 ============

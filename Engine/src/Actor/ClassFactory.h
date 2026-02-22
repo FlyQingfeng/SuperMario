@@ -29,7 +29,8 @@ public:
     void Register(const std::string& name, CreatorFunc creator) {
         creators_[name] = std::move(creator);
 #ifdef ENGINE_DEBUG
-        ENGINE_LOG_DEBUG("注册类型：%s (参数个数：%zu)", name.c_str(), sizeof...(Args));
+        size_t param_count = sizeof...(Args);
+        ENGINE_LOG_DEBUG("注册类型： {} (参数个数： {} )", name, param_count);
 #endif
     }
 
@@ -39,7 +40,7 @@ public:
             return it->second(std::forward<Args>(args)...);
         }
 #ifdef ENGINE_DEBUG
-        ENGINE_LOG_ERROR("未注册类型：%s", name.c_str());
+        ENGINE_LOG_ERROR("未注册类型：{}", name);
 #endif
         return nullptr;
     }

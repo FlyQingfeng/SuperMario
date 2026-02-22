@@ -29,10 +29,6 @@ namespace Game {
 
 
     void SuperMarioGame::render() {
-        static float x=0;
-        x++;
-        camera2d_.setPostion({x, 0});
-
         Renderer::BeginMode2D(camera2d_);
         GameBase::render();
         Renderer::EndMode2D();
@@ -44,16 +40,6 @@ namespace Game {
         Engine::Renderer::DrawText(
             std::format("pos:{},{}", camera2d_.getPosition().x, camera2d_.getPosition().y),10,10, 20, DARKGRAY
         );
-        int offset_y=50;
-        Engine::Renderer::DrawText(
-            "1   PLAYER GAME",
-            Engine::getScreenWidth()/2 - MeasureText("Super Mario", 20)/2, Engine::getScreenHeight()/2 - 20+offset_y, 20, DARKGRAY
-        );
-        Engine::Renderer::DrawText(
-            "2   PLAYER GAME",
-            Engine::getScreenWidth()/2 - MeasureText("Super Mario", 20)/2, Engine::getScreenHeight()/2 - 20+offset_y+40, 20, DARKGRAY
-        );
-
     }
 
     void SuperMarioGame::shutdown() {
@@ -67,19 +53,30 @@ namespace Game {
 
     void SuperMarioGame::loadAssets() {
         GameBase::loadAssets();
+
+        for (auto path: Engine::FileUtils::GetAllFiles(GAME_RESOURCES_PATH  "/graphics")) {
+            std::string name = path.stem().string() + ".png";
+            // ENGINE_LOG_DEBUG("文件名称:{}", name);
+            auto texture = Engine::AssetManager::instance().loadTexture(name,GAME_RESOURCES_PATH  "/graphics");
+            textures_.push_back(texture);
+        }
+
+
+        // Engine::AssetManager::instance().loadTexture("mario_bros.png","/graphics");
+
         currenScenes_=loadLevel("level_1");
     }
 
     Ref<Engine::SceneBase> SuperMarioGame::loadLevel(const std::string &name) {
-        std::string levelPath = std::string(ASSETS_PATH) + "/data/maps/" + name + ".json";
-        ENGINE_LOG_DEBUG("关卡路径: %s",levelPath.c_str());
+        std::string levelPath = std::string(GAME_ASSETS_PATH) + "/data/maps/" + name + ".json";
+        ENGINE_LOG_DEBUG("关卡路径: {}",levelPath.c_str());
         if (Engine::FileUtils::Exists(levelPath)) {
             Engine::Json::JsonValue level_json = Engine::FileUtils::LoadJSON(levelPath);
             Ref<GameLevel> level = std::make_shared<GameLevel>(this,level_json.toObject());
             level ->init();
             return level;
         }else {
-            ENGINE_LOG_ERROR("关卡未找到:%s", levelPath.c_str());
+            ENGINE_LOG_ERROR("关卡未找到:{}", levelPath.c_str());
         }
         return nullptr;
     }

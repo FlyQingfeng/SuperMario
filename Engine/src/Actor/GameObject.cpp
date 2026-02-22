@@ -13,14 +13,14 @@ GameObject::GameObject()
     , markedForDestroy_(false)
 {
 #ifdef ENGINE_DEBUG
-    ENGINE_LOG_DEBUG("[GameObject] Created: {}", name_);
+    // ENGINE_LOG_DEBUG("[GameObject] Created: {}", name_);
 #endif
 }
 
 
 GameObject::~GameObject() {
 #ifdef ENGINE_DEBUG
-    ENGINE_LOG_DEBUG("[GameObject] Destroyed: {}", name_);
+    // ENGINE_LOG_DEBUG("[GameObject] Destroyed: {}", name_);
 #endif
 }
 
@@ -31,7 +31,7 @@ void GameObject::setName(const std::string &name) {
 // ============ 初始化 ============
 bool GameObject::init() {
 #ifdef ENGINE_DEBUG
-    ENGINE_LOG_DEBUG("[GameObject] Init: {}", name_);
+    // ENGINE_LOG_DEBUG("[GameObject] Init: {}", name_);
 #endif
     return true;
 }
@@ -51,7 +51,7 @@ void GameObject::render() {
 void GameObject::destroy() {
     markedForDestroy_ = true;
 #ifdef ENGINE_DEBUG
-    ENGINE_LOG_DEBUG("[GameObject] Destroy: %s", name_.c_str());
+    // ENGINE_LOG_DEBUG("[GameObject] Destroy: %s", name_.c_str());
 #endif
 }
 

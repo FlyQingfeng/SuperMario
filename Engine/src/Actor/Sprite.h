@@ -47,13 +47,20 @@ namespace Engine {
 
         // Sprite();
         Sprite(Vector2 pos ={0,0}, Vector2 size={0,0}, Vector2 scale={1,1}, float rotation=0,Color color=WHITE);
+
+        virtual Texture loadPaper2D();
     protected:
+        Texture paper2D_;//绘制的图片
+        Texture spriteSheet_;// 精灵表
+
 
         Vector2 position_;      // 位置
         Vector2 size_;          // 大小
         Vector2 scale_;         // 缩放
         float rotation_;        // 旋转角度（弧度）
         Color color_;           // 颜色
+
+        friend class SpriteState;
     };
 }
 

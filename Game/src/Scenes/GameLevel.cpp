@@ -49,10 +49,12 @@ Game::SuperMarioGame * GameLevel::getGame() {
 
 void GameLevel::loadGameObjectForJson() {
     std::string image_name = level_json_.get("image_name").asString();
-    std::string image_path = Res::IMG_PATH + "/" + image_name + ".png";
-    ENGINE_LOG_DEBUG("图片路径： {}",image_path);
-    Image image = LoadImage(image_path.c_str());
-    tilesetTexture_ = LoadTextureFromImage(image);
+    // std::string image_path = Res::IMG_PATH + "/" + image_name + ".png";
+    // ENGINE_LOG_DEBUG("图片路径： {}",image_path);
+    // Image image = LoadImage(image_path.c_str());
+    // tilesetTexture_ = LoadTextureFromImage(image);
+
+    tilesetTexture_ = *Engine::AssetManager::instance().loadTexture(image_name+".png").get();
 
     loadGameObjectsForJson<Engine::Sprite>("ground",level_json_);
     loadGameObjectsForJson<Engine::Sprite>("pipe",level_json_);
@@ -60,5 +62,10 @@ void GameLevel::loadGameObjectForJson() {
     loadGameObjectsForJson<Engine::Sprite>("checkpoint",level_json_);
     // loadGameObjectsForJson<Engine::Sprite>("brick",level_json_);
 
+    //加载玩家
+    player_ = createGameObject<Player>("player");
+    player_->setPosition(100, 100);
 
 }
+
+

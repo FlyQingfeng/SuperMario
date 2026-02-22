@@ -70,6 +70,8 @@ endif()
 target_compile_definitions(${PROJECT_NAME} PUBLIC
         $<$<CONFIG:Debug>:ENGINE_DEBUG>
         ENGINE_VERSION="${PROJECT_VERSION}"
+        ENGINE_ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../assets"
+        ENGINE_RESOURCES_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../assets/resources"
 )
 
 # ============ 安装规则（可选） ============

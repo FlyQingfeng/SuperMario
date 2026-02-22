@@ -38,6 +38,9 @@ namespace Engine {
         static std::string GetFileName(const std::string& path);
         static std::string GetExtension(const std::string& path);
         static std::string Combine(const std::string& path1, const std::string& path2);
+
+        //读取路径下全部文件路径
+        static std::vector<std::filesystem::path> GetAllFiles(const std::string& path);
     };
 
 } // namespace Engine

@@ -55,6 +55,11 @@ bool Engine::SceneBase::init() {
 }
 
 void Engine::SceneBase::update(double deltaTime) {
+    for (auto& [_,gameObject] : gameObjects_) {
+        if (gameObject->isActive()) {
+            gameObject->update(deltaTime);
+        }
+    }
 }
 
 void Engine::SceneBase::render() {

@@ -106,5 +106,22 @@ using namespace Engine::Json;
 
 using Engine::GameBase;
 
+#include "Utils/AssetManager/AssetManager.h"
+#include "Utils/AssetManager/AssetRegistry.h"
+
+
+//状态机
+#include "System/StateMachine/StateMachineBase.h"
+#include "System/StateMachine/SpriteState.h"
+
+#include "System/Animation/SpriteAnimation.h"
+
+
+//actor类型
+#include "Actor/GameObject.h"
+#include "Actor/Actor.h"
+#include "Actor/Sprite.h"
+
+
 
 #endif //SUPERMARIO_ENGINE_H

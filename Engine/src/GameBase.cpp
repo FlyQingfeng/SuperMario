@@ -6,6 +6,7 @@
 
 #include "Graphics/Renderer.h"
 #include "Scene/SceneBase.h"
+#include "Utils/AssetManager/AssetManager.h"
 
 Engine::GameBase::GameBase() {
 }

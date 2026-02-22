@@ -32,6 +32,8 @@ namespace Game {
         Ref<Engine::SceneBase> loadLevel(const std::string &name) override;
         Engine::Camera2D camera2d_;
 
+        //游戏预加载的材质资源
+        std::vector<Ref<const Texture>> textures_;
     };
 
 } // namespace Game

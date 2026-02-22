@@ -1,0 +1,51 @@
+//
+// Created by Administrator on 2026/2/22.
+//
+
+#ifndef SUPERMARIOPROJECT_SPRITEANIMATION_H
+#define SUPERMARIOPROJECT_SPRITEANIMATION_H
+#include <vector>
+
+#include "raylib.h"
+#include "Utils/Util.h"
+
+namespace Engine::System {
+    class SpriteAnimation {
+    public:
+        SpriteAnimation(Vector2 frame_size, Vector2 frame_offset,Vector2 step,int frame_count, float animation_time, bool is_loop = true, bool is_finish_pause_on_last = false);
+        ~SpriteAnimation()=default;
+        bool isPlaying() const;
+        void rePlay();
+        void play();
+        void stop();
+        float getAnimationTime() const;
+        std::vector<Rectangle> getFrames();
+        Rectangle getCurrentFrame();
+    protected:
+        void startAnimationTimer();
+        void update();
+    private:
+        Rectangle frame_ = {0,0,0,0};
+        bool is_playing_ = false;
+        float animation_time_ = 0;//动画时长
+        float current_time_ = 0;//当前播放时长
+        int current_frame_index_ = 0;//当前播放时长
+        float frame_time_ = 0;//每帧时长
+        int frame_count_ = 0;//帧数
+        bool is_loop_ = true;//是否循环播放
+
+        //结束时是否暂停到最后一帧
+        bool is_finish_pause_on_last_ = false;
+        std::vector <Rectangle> frames_;
+        Vector2 frame_size_; //帧大小
+        Vector2 frame_offset_;//帧偏移
+        Vector2 step_; //帧步进
+        Timer timer_={};
+
+        float startPlayerTime_=0;
+    };
+}
+
+
+
+#endif //SUPERMARIOPROJECT_SPRITEANIMATION_H
