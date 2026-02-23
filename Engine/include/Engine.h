@@ -8,7 +8,6 @@
 
 // ============ 核心模块 ============
 #include "Audio/AudioManager.h"
-#include "Graphics/Renderer.h"
 #include "Utils/FileUtils.h"
 #include  "Scene/SceneBase.h"
 
@@ -77,15 +76,11 @@ namespace Engine {
     // 获取屏幕高度
     int getScreenHeight();
 
-    void setTraceLogLevel(int logLevel);
 }
 
 // ============ 便捷导入 ============
 // 音频
 using Engine::AudioManager;
-
-// 图形
-using Engine::Renderer;
 
 // 工具
 using Engine::FileUtils;
@@ -97,8 +92,9 @@ using namespace Engine::Json;
 
 
 #include  "ThirdParty/JsonWrapper.h"
-#include "raylib.h"
-#include "raymath.h"
+// #include "raylib.h"
+// #include "raymath.h"
+#include "raylib-cpp.hpp"
 
 #include "DefType.h"
 
@@ -108,7 +104,6 @@ using Engine::GameBase;
 
 #include "Utils/AssetManager/AssetManager.h"
 #include "Utils/AssetManager/AssetRegistry.h"
-
 
 //状态机
 #include "System/StateMachine/StateMachineBase.h"

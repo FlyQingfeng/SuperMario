@@ -40,10 +40,10 @@ protected:
         for (int i = 0; i < ground_array.size(); i++) {
             auto json_obj = ground_array.get(i).toObject();
             // ENGINE_LOG_DEBUG("json : {}", json_obj.toString().c_str());
-            Vector2 pos;
-            pos = Vector2({(float)json_obj.get("x").asInt(), (float)json_obj.get("y").asInt()});
+            RVector2 pos;
+            pos = RVector2{(float)json_obj.get("x").asInt(), (float)json_obj.get("y").asInt()};
             // ENGINE_LOG_DEBUG("pos : ({},{})",pos.x, pos.y);
-            Vector2 size = Vector2{};
+            RVector2 size = RVector2{};
             size.x = json_obj.get("width").asInt();
             size.y = json_obj.get("height").asInt();
             Ref<T> obj = createGameObject<T>(type_name + std::to_string(i),pos, size);
@@ -52,7 +52,7 @@ protected:
     }
 private:
     //背景 图
-    Texture2D tilesetTexture_;
+    Ref<const RTexture> tilesetTexture_;
     Engine::Json::JsonObject level_json_;
 
     Ref<Player> player_;

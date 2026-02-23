@@ -3,7 +3,7 @@
 
 #include <string>
 #include <memory>
-#include "raylib.h"
+#include "raylib-cpp.hpp"
 #include "ClassFactory.h"
 #include "DefType.h"
 #include "Register/ClassTypeRegistry.h"

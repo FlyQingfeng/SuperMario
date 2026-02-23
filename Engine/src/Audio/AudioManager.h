@@ -8,7 +8,9 @@
 
 #include <string>
 #include <unordered_map>
-#include "raylib.h"
+
+#include "DefType.h"
+#include "raylib-cpp.hpp"
 
 namespace Engine {
 
@@ -38,13 +40,14 @@ namespace Engine {
         bool IsMuted() const { return isMuted; }
 
     private:
+        Ref<RAudioDevice> audioDevice_;
         AudioManager();
         ~AudioManager();
 
         void UpdateAllVolumes();
 
-        std::unordered_map<std::string, Sound> sounds;
-        Music currentMusic;
+        std::unordered_map<std::string, RSound> sounds;
+        RMusic currentMusic;
 
         float masterVolume;
         float musicVolume;

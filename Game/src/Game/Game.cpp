@@ -16,7 +16,7 @@ namespace Game {
 
     bool SuperMarioGame::initialize() {
         GameBase::initialize();
-        camera2d_=Engine::Camera2D({0,0}, 0, {0,0}, 1);
+        camera2d_=RCamera2D({0,0}, {0,0}, 0,1);
         return true;
     }
 
@@ -29,17 +29,14 @@ namespace Game {
 
 
     void SuperMarioGame::render() {
-        Renderer::BeginMode2D(camera2d_);
+        camera2d_.BeginMode();
         GameBase::render();
-        Renderer::EndMode2D();
+        camera2d_.EndMode();
         renderUi();
     }
 
     void SuperMarioGame::renderUi() {
         GameBase::renderUi();
-        Engine::Renderer::DrawText(
-            std::format("pos:{},{}", camera2d_.getPosition().x, camera2d_.getPosition().y),10,10, 20, DARKGRAY
-        );
     }
 
     void SuperMarioGame::shutdown() {
@@ -47,7 +44,7 @@ namespace Game {
         Engine::AudioManager::Instance().Shutdown();
     }
 
-    Engine::Camera2D & SuperMarioGame::getCamera2D() {
+    RCamera2D & SuperMarioGame::getCamera2D() {
         return camera2d_;
     }
 

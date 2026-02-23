@@ -4,7 +4,7 @@
 
 #include "Engine.h"
 #include <format>
-#include "raylib.h"
+#include "raylib-cpp.hpp"
 namespace Engine {
     GameEngine & GameEngine::getEngine() {
         static GameEngine instance;
@@ -15,11 +15,9 @@ namespace Engine {
         ::InitWindow( width, height, title);
 
 #ifdef ENGINE_DEBUG
-        setTraceLogLevel(LOG_DEBUG);
         // 初始化日志系统
         Engine::Logger::getInstance().initialize("game.log", Engine::LogLevel::DEBUG);
 #else
-        setTraceLogLevel(LOG_NONE)
         Engine::Logger::getInstance().initialize("game.log", Engine::LogLevel::INFO);
 #endif
 
@@ -105,9 +103,5 @@ namespace Engine {
     // 获取屏幕高度
     int getScreenHeight() {
         return GameEngine::getEngine().getScreenHeight();
-    }
-
-    void setTraceLogLevel(int logLevel) {
-        SetTraceLogLevel(logLevel);
     }
 }

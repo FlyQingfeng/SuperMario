@@ -10,11 +10,11 @@ Engine::AudioManager & Engine::AudioManager::Instance() {
 }
 
 void Engine::AudioManager::Initialize() {
-    InitAudioDevice();
+    audioDevice_=std::make_shared<RAudioDevice>();
 }
 
 void Engine::AudioManager::Shutdown() {
-    CloseAudioDevice();
+    audioDevice_->Close();
 }
 
 void Engine::AudioManager::LoadSound(const std::string &name, const std::string &path) {

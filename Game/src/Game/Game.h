@@ -26,14 +26,14 @@ namespace Game {
 
         void shutdown() override;
 
-        Engine::Camera2D & getCamera2D();
+        RCamera2D & getCamera2D();
     protected:
         void loadAssets() override;
         Ref<Engine::SceneBase> loadLevel(const std::string &name) override;
-        Engine::Camera2D camera2d_;
+        RCamera2D camera2d_;
 
         //游戏预加载的材质资源
-        std::vector<Ref<const Texture>> textures_;
+        std::vector<Ref<const RTexture>> textures_;
     };
 
 } // namespace Game

@@ -4,7 +4,7 @@
 
 #include "SpriteAnimation.h"
 
-Engine::System::SpriteAnimation::SpriteAnimation(Vector2 frame_size, Vector2 frame_offset,Vector2 step,int frame_count, float animation_time, bool is_loop, bool is_finish_pause_on_last) {
+Engine::System::SpriteAnimation::SpriteAnimation(RVector2 frame_size, RVector2 frame_offset,RVector2 step,int frame_count, float animation_time, bool is_loop, bool is_finish_pause_on_last) {
     frame_size_ = frame_size;
     frame_offset_ = frame_offset;
     step_ = step;
@@ -15,7 +15,7 @@ Engine::System::SpriteAnimation::SpriteAnimation(Vector2 frame_size, Vector2 fra
     is_finish_pause_on_last_ = is_finish_pause_on_last;
     frames_.clear();
     for (int i = 0; i < frame_count_; i++) {
-        Rectangle frame = {
+        RRectangle frame = {
             frame_offset_.x + i * step_.x,
             frame_offset_.y + i * step_.y,
             frame_size_.x,
@@ -26,9 +26,14 @@ Engine::System::SpriteAnimation::SpriteAnimation(Vector2 frame_size, Vector2 fra
 
 }
 
+void Engine::System::SpriteAnimation::setFinishCallBack(FinishCallBack callBack) {
+    call_back_=callBack;
+}
+
 bool Engine::System::SpriteAnimation::isPlaying() const {
     return is_playing_;
 }
+
 
 void Engine::System::SpriteAnimation::rePlay() {
     timer_.stop();
@@ -57,11 +62,11 @@ float Engine::System::SpriteAnimation::getAnimationTime() const {
     return current_time_;
 }
 
-std::vector<Rectangle> Engine::System::SpriteAnimation::getFrames() {
+std::vector<RRectangle> Engine::System::SpriteAnimation::getFrames() {
     return frames_;
 }
 
-Rectangle Engine::System::SpriteAnimation::getCurrentFrame() {
+RRectangle Engine::System::SpriteAnimation::getCurrentFrame() {
     //优化
     if (frame_count_==1) {
         return frames_[0];
@@ -86,6 +91,9 @@ void Engine::System::SpriteAnimation::update() {
             current_frame_index_ = 0;
             if (is_finish_pause_on_last_) {
                 current_frame_index_ = frame_count_ - 1;
+            }
+            if (call_back_) {
+                call_back_();
             }
             timer_.stop();
         }

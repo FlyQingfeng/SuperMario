@@ -6,26 +6,29 @@
 #define SUPERMARIOPROJECT_SPRITEANIMATION_H
 #include <vector>
 
-#include "raylib.h"
+#include "raylib-cpp.hpp"
 #include "Utils/Util.h"
 
 namespace Engine::System {
     class SpriteAnimation {
+        using FinishCallBack=std::function<void()>;
     public:
-        SpriteAnimation(Vector2 frame_size, Vector2 frame_offset,Vector2 step,int frame_count, float animation_time, bool is_loop = true, bool is_finish_pause_on_last = false);
+        SpriteAnimation(RVector2 frame_size, RVector2 frame_offset,RVector2 step,int frame_count, float animation_time, bool is_loop = true, bool is_finish_pause_on_last = false);
         ~SpriteAnimation()=default;
+        void setFinishCallBack(FinishCallBack callBack);
         bool isPlaying() const;
         void rePlay();
         void play();
         void stop();
         float getAnimationTime() const;
-        std::vector<Rectangle> getFrames();
-        Rectangle getCurrentFrame();
+        std::vector<RRectangle> getFrames();
+        RRectangle getCurrentFrame();
     protected:
         void startAnimationTimer();
         void update();
     private:
-        Rectangle frame_ = {0,0,0,0};
+        FinishCallBack call_back_;
+        RRectangle frame_ = {0,0,0,0};
         bool is_playing_ = false;
         float animation_time_ = 0;//动画时长
         float current_time_ = 0;//当前播放时长
@@ -36,10 +39,10 @@ namespace Engine::System {
 
         //结束时是否暂停到最后一帧
         bool is_finish_pause_on_last_ = false;
-        std::vector <Rectangle> frames_;
-        Vector2 frame_size_; //帧大小
-        Vector2 frame_offset_;//帧偏移
-        Vector2 step_; //帧步进
+        std::vector <RRectangle> frames_;
+        RVector2 frame_size_; //帧大小
+        RVector2 frame_offset_;//帧偏移
+        RVector2 step_; //帧步进
         Timer timer_={};
 
         float startPlayerTime_=0;

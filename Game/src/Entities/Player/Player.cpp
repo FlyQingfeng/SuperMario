@@ -8,7 +8,7 @@
 #include "res.h"
 #include "Utils/AssetManager/AssetManager.h"
 
-Player::Player(Vector2 pos, Vector2 size, Vector2 scale, float rotation, Color color)
+Player::Player(RVector2 pos, RVector2 size, RVector2 scale, float rotation, RColor color)
     : Sprite(pos, size, scale, rotation, color)
 {
 }
@@ -16,7 +16,7 @@ Player::Player(Vector2 pos, Vector2 size, Vector2 scale, float rotation, Color c
 Player::Player()
     : Sprite()
 {
-    size_={32,64};
+    size_=RVector2{32,64};
     stateMachine_=std::make_unique<PlayerAnimationStateMachine>(this,PlayerAnimationStateType::IDLE);
 }
 
@@ -24,18 +24,29 @@ bool Player::init() {
     Sprite::init();
     addState(PlayerStateType::Normal);
     addState(PlayerStateType::Adult);
-    stateMachine_->changeState(PlayerAnimationStateType::WALK);
+    setFlipX(true);
+    setFlipY(true);
+    // addState(PlayerStateType::Dead);
+    // addState(PlayerStateType::Crouch);
+    switchAnimationState(PlayerAnimationStateType::IDLE);
     return true;
 }
 
 void Player::update(float deltaTime) {
     Sprite::update(deltaTime);
+    keyControlHandle(deltaTime);
     stateMachine_->update(deltaTime);
 }
 
 void Player::render() {
     Sprite::render();
-    DrawTexturePro( paper2D_, {player_texture_start_x_+player_texture_rect_.x,player_texture_rect_.y,player_texture_rect_.width,player_texture_rect_.height}, getBounds(), Vector2{0,0}, rotation_, color_);
+    //绘制玩家坐标为中心的矩形范围
+    DrawRectangleLinesEx(getBounds(), 1, YELLOW);
+
+    //精灵图从角色左下角开始画保证贴合碰撞框底部
+    RVector2 player_sprite_game_size{player_texture_rect_.width*2,player_texture_rect_.height*2};
+    RRectangle sprite_rect={position_.x-player_sprite_game_size.x/2,position_.y - player_sprite_game_size.y + getBounds().height/2,player_sprite_game_size.x,player_sprite_game_size.y};
+    DrawPaper2D(player_texture_rect_,sprite_rect,RVector2{0,0});
 }
 
 void Player::destroy() {
@@ -45,10 +56,21 @@ void Player::destroy() {
 Player::~Player() {
 }
 
-Texture Player::loadPaper2D() {
+Ref<const RTexture>  Player::loadPaper2D() {
     Sprite::loadPaper2D();
     auto texture = Engine::AssetManager::instance().loadTexture("mario_bros.png");
-    return *texture.get();
+    return texture;
+}
+
+void Player::shoot() {
+    if (!hasState(PlayerStateType::Fire) || !hasState(PlayerStateType::Adult)) return;
+
+}
+
+void Player::keyControlHandle(float deltaTime) {
+    if (IsKeyPressed(KEY_F)) {
+        switchAnimationState(PlayerAnimationStateType::SHOOT);
+    }
 }
 
 bool Player::isMutex(PlayerStateFlag flag, PlayerStateFlag add_flag_value) {
@@ -83,5 +105,9 @@ bool Player::onAddState(PlayerStateType state) {
 
 bool Player::onRemoveState(PlayerStateType state) {
     return true;
+}
+
+void Player::switchAnimationState(PlayerAnimationStateType state) {
+    stateMachine_->changeState(state);
 }
 

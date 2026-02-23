@@ -8,7 +8,7 @@
 #include <string>
 
 #include "DefType.h"
-#include "raylib.h"
+#include "raylib-cpp.hpp"
 #include "TextureRegistry.h"
 namespace Engine {
     //资源管理类
@@ -28,7 +28,7 @@ namespace Engine {
 
 
         //加载纹理
-        Ref<const Texture> loadTexture(const std::string &name,const std::string& custom_path="") { return textureRegistry.get(name,custom_path); };
+        Ref<const RTexture> loadTexture(const std::string &name,const std::string& custom_path="") { return textureRegistry.get(name,custom_path); };
         //卸载纹理
         void removeTextureFromRegistry(const std::string &name) { textureRegistry.remove(name); }
 

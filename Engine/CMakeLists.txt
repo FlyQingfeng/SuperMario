@@ -10,10 +10,23 @@ set(LIBS_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../libs)
 
 # ============ 第三方库：raylib ============
 set(RAYLIB_PATH "${LIBS_ROOT}/raylib")
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set(RAYLIB_LIBRARY_PATH "${RAYLIB_PATH}/lib/debug")
+    message(STATUS "构建类型是 Debug. 使用raylib路径: ${RAYLIB_LIBRARY_PATH}")
+elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
+    set(RAYLIB_LIBRARY_PATH "${RAYLIB_PATH}/lib/release")
+    message(STATUS "构建类型是 Debug. 使用raylib路径: ${RAYLIB_LIBRARY_PATH}")
+else()
+    set(RAYLIB_LIBRARY_PATH "${RAYLIB_PATH}/lib/release")
+    message(WARNING "CMAKE_BUILD_TYPE 没有设置(Debug或者Release). 默认使用Release路径: ${RAYLIB_LIBRARY_PATH}")
+endif()
 add_library(raylib STATIC IMPORTED)
 set_target_properties(raylib PROPERTIES
-        IMPORTED_LOCATION "${RAYLIB_PATH}/lib/raylib.lib"
+        IMPORTED_LOCATION "${RAYLIB_LIBRARY_PATH}/raylib.lib"
 )
+
+set(RAYLIB_CPP_PATH "${LIBS_ROOT}/raylib-cpp")
+add_library(raylib-cpp STATIC IMPORTED)
 
 
 
@@ -46,6 +59,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
         ${ENGINE_ROOT}/src
         # 第三方库头文件
         ${RAYLIB_PATH}/include
+        ${RAYLIB_CPP_PATH}/include
         ${CJSON_PATH}/include
 )
 

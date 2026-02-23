@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "DefType.h"
-#include "raylib.h"
+#include "raylib-cpp.hpp"
 #include "Actor/ClassFactory.h"
 // #include "Graphics/Camera.h"
 

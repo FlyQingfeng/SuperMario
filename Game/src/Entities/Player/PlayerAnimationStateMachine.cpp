@@ -8,27 +8,25 @@
 std::unique_ptr<Engine::System::IState> PlayerAnimationStateMachine::createState(PlayerAnimationStateType type) {
     switch (type) {
         case IDLE:
-            return std::make_unique<PlayerIdleAnimationState>(owner_);
+            return std::make_unique<PlayerIdleAnimationState>(this,owner_);
         case WALK:
-            return std::make_unique<PlayerWalkAnimationState>(owner_);
+            return std::make_unique<PlayerWalkAnimationState>(this,owner_);
         case JUMP:
-            return std::make_unique<PlayerJumpAnimationState>(owner_);
-        case FALL:
-            return std::make_unique<PlayerFallAnimationState>(owner_);
+            return std::make_unique<PlayerJumpAnimationState>(this,owner_);
         case DEAD:
-            return std::make_unique<PlayerDeadAnimationState>(owner_);
+            return std::make_unique<PlayerDeadAnimationState>(this,owner_);
         case HURT:
-            return std::make_unique<PlayerHurtAnimationState>(owner_);
+            return std::make_unique<PlayerHurtAnimationState>(this,owner_);
         case BRAKE:
-            return std::make_unique<PlayerBrakeAnimationState>(owner_);
+            return std::make_unique<PlayerBrakeAnimationState>(this,owner_);
         case CROUCH:
-            return std::make_unique<PlayerCrouchAnimationState>(owner_);
+            return std::make_unique<PlayerCrouchAnimationState>(this,owner_);
         case CLAMBER:
-            return std::make_unique<PlayerClamberAnimationState>(owner_);
+            return std::make_unique<PlayerClamberAnimationState>(this,owner_);
         case SHOOT:
-            return std::make_unique<PlayerShootAnimationState>(owner_);
+            return std::make_unique<PlayerShootAnimationState>(this,owner_);
         case SWIM:
-            return std::make_unique<PlayerSwimAnimationState>(owner_);
+            return std::make_unique<PlayerSwimAnimationState>(this,owner_);
         default:
             return nullptr;
     }

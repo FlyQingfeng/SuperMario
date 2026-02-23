@@ -3,8 +3,7 @@
 //
 
 #include "GameBase.h"
-
-#include "Graphics/Renderer.h"
+#include "raylib-cpp.hpp"
 #include "Scene/SceneBase.h"
 #include "Utils/AssetManager/AssetManager.h"
 
@@ -26,7 +25,7 @@ void Engine::GameBase::update(float deltaTime) {
 }
 
 void Engine::GameBase::render() {
-    Engine::Renderer::ClearBackground(SKYBLUE);
+    ClearBackground(SKYBLUE);
     if (currenScenes_) {
         currenScenes_->render();
     }

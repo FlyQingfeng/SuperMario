@@ -6,7 +6,6 @@
 #define SUPERMARIOPROJECT_GAME_H
 #include <string>
 #include "DefType.h"
-#include "Graphics/Camera.h"
 
 namespace Engine {
     class SceneBase;
