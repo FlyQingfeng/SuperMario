@@ -6,6 +6,7 @@
 #define SUPERMARIOPROJECT_COMMONENTBASE_H
 #include <string_view>
 
+#include "Actor/GameObject.h"
 #include  "Register/ClassTypeRegistry.h"
 
 namespace Engine {
@@ -24,12 +25,28 @@ namespace Engine {
             return game_object_component::getGameObjectComponentRegisteredTypeId<Component>();
         }
     public:
+        void setGameObject(Engine::GameObject* game_object) {
+            game_object_ = game_object;
+        }
+        Engine::GameObject* getGameObject() const {
+            return game_object_;
+        }
         Component()=default;
+        virtual ~Component()=default;
 
         virtual bool init();
         virtual void update(float deltaTime);
         virtual void render();
         virtual void destroy();
+
+        bool isActive() const { return is_active_; }
+        void setActive(bool active) { is_active_ = active; }
+
+        bool isInit() const { return is_init_; }
+    private:
+        bool is_init_=false;
+        Engine::GameObject* game_object_= nullptr;
+        bool is_active_=false;
     };
 
 

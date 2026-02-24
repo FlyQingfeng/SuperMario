@@ -6,7 +6,7 @@
 #define SUPERMARIOPROJECT_SPRITEANIMATION_H
 #include <vector>
 
-#include "raylib-cpp.hpp"
+#include "../../../libs/raylib-cpp/include/raylib-cpp.hpp"
 #include "Utils/Util.h"
 
 namespace Engine::System {
@@ -23,9 +23,7 @@ namespace Engine::System {
         float getAnimationTime() const;
         std::vector<RRectangle> getFrames();
         RRectangle getCurrentFrame();
-    protected:
-        void startAnimationTimer();
-        void update();
+        void update(float deltaTime);
     private:
         FinishCallBack call_back_;
         RRectangle frame_ = {0,0,0,0};
@@ -36,6 +34,7 @@ namespace Engine::System {
         float frame_time_ = 0;//每帧时长
         int frame_count_ = 0;//帧数
         bool is_loop_ = true;//是否循环播放
+        bool ues_timer_=false;
 
         //结束时是否暂停到最后一帧
         bool is_finish_pause_on_last_ = false;

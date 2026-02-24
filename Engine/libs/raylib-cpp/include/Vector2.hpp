@@ -384,6 +384,17 @@ public:
     [[nodiscard]] bool CheckCollisionPointLine(::Vector2 p1, ::Vector2 p2, int threshold = 1) const {
         return ::CheckCollisionPointLine(*this, p1, p2, threshold);
     }
+
+
+    /**
+     *获取Vector的单位方向
+     */
+    Vector2 Direction() const {
+        if ( x==0 && y==0) {
+            return Zero();
+        }
+        return Vector2{x>=0?1.0f:-1.0f, y>= 0 ?1.0f:-1.0f};
+    }
 protected:
     void set(const ::Vector2& vec) {
         x = vec.x;

@@ -10,14 +10,14 @@ int main() {
     Engine::setTargetFPS(60);
 
     // ============ 初始化游戏 ============
-    Game::SuperMarioGame game;
+    Game::SuperMarioGame& game=Game::SuperMarioGame::instance();
     if (!game.initialize()) {
         Engine::shutdown();
         return -1;
     }
 
     // ============ 游戏主循环 ============
-    float lastTime = 0.0f;
+    auto lastTime = std::chrono::steady_clock::now();
     float deltaTime = 0.0f;
     while (!Engine::shouldClose()) {
         // 引擎更新
@@ -32,8 +32,8 @@ int main() {
         Engine::endDraw();
 
 
-        float currentTime = GetTime();
-        deltaTime = currentTime - lastTime;
+        auto currentTime = std::chrono::steady_clock::now();
+        deltaTime = std::chrono::duration<float>(currentTime - lastTime).count();
         lastTime = currentTime;
     }
 

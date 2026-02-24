@@ -25,15 +25,34 @@ bool GameLevel::init() {
 
 void GameLevel::update(double deltaTime) {
     SceneBase::update(deltaTime);
-    static float i = 0;
-    float x = i + 5* deltaTime ;
-    getGame()->getCamera2D().SetTarget({x,0});
+    // getGame()->getCamera2D().SetTarget({0,0});
+
+    // ENGINE_LOG_DEBUG("GameLevel::update");
+    for (auto& obj : getGameObjects<SceneObject>()) {
+        if (player_->checkCollision(obj.get())) {
+            player_->collisionHandle(obj.get());
+        }
+    }
+    player_->clearCollision();
+
+    RCamera2D& camera = getGame()->getCamera2D();
+    RVector2 pos=player_->getPosition();
+    if (pos.x < raylib::Window::GetWidth()/2.0f) {
+        camera.SetTarget({raylib::Window::GetWidth()/2.0f,raylib::Window::GetHeight()/2.0f});
+    }else {
+        camera.SetTarget({pos.x,raylib::Window::GetHeight()/2.0f});
+    }
+
 }
 
 void GameLevel::render() {
+    //绘制地图
     tilesetTexture_->Draw(RVector2{0,0},0, Res::SCALE, WHITE);
-    DrawText("abcdef",100,0, 20, BLACK);
     SceneBase::render();
+
+    getGame()->getCamera2D().BeginUIMode();
+    raylib::DrawText(std::format("camera pos:({},{})", getGame()->getCamera2D().GetTarget().x,getGame()->getCamera2D().GetTarget().y),10,100, 20, BLACK);
+    getGame()->getCamera2D().EndUIMode();
 }
 
 void GameLevel::destroy() {
@@ -55,11 +74,12 @@ void GameLevel::loadGameObjectForJson() {
     loadGameObjectsForJson<SceneObject>("ground",level_json_);
     loadGameObjectsForJson<SceneObject>("pipe",level_json_);
     loadGameObjectsForJson<SceneObject>("step",level_json_);
-    loadGameObjectsForJson<SceneObject>("checkpoint",level_json_);
+    // loadGameObjectsForJson<SceneObject>("checkpoint",level_json_);
+
 
     //加载玩家
     player_ = createGameObject<Player>("player");
-    player_->setPosition(100, 100);
+    player_->setPosition(1000, 100);
 
 }
 

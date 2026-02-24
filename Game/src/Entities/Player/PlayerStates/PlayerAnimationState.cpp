@@ -3,6 +3,7 @@
 //
 #include "PlayerAnimationState.h"
 
+#include "Component/PhysicsBody2D.h"
 #include "Entities/Player/Player.h"
 #include "Entities/Player/PlayerAnimationStateMachine.h"
 
@@ -105,6 +106,7 @@ void PlayerAnimationStateBase::update(float deltaTime) {
         if (!animation->isPlaying()) {
             animation->rePlay();
         }
+        animation->update(deltaTime);
         RRectangle frame=animation->getCurrentFrame();
         player->setPlayerTextureRect(frame);
         last_animation=animation;
@@ -124,7 +126,16 @@ void PlayerIdleAnimationState::enter() {
     PlayerAnimationStateBase::enter();
 }
 
-
+void PlayerIdleAnimationState::update(float deltaTime) {
+    PlayerAnimationStateBase::update(deltaTime);
+    Player * player=getPlayer();
+    if (player) {
+        RVector2 velocity=player->getPhysicsBodyComponent()->getVelocity();
+        if (abs(velocity.x)>0.f) {
+            getStateMachineInstance()->changeState(PlayerAnimationStateType::WALK);
+        }
+    }
+}
 
 
 void PlayerWalkAnimationState::enter() {
@@ -132,6 +143,17 @@ void PlayerWalkAnimationState::enter() {
     animation_info_.frame_count=3;
     animation_info_.animation_time=0.6;
     PlayerAnimationStateBase::enter();
+}
+
+void PlayerWalkAnimationState::update(float deltaTime) {
+    PlayerAnimationStateBase::update(deltaTime);
+    Player * player=getPlayer();
+    if (player) {
+        RVector2 velocity=player->getPhysicsBodyComponent()->getVelocity();
+        if (abs(velocity.x) <= 1e-6f) {
+            getStateMachineInstance()->changeState(PlayerAnimationStateType::BRAKE);
+        }
+    }
 }
 
 void PlayerJumpAnimationState::enter() {
@@ -150,7 +172,17 @@ void PlayerDeadAnimationState::enter() {
 void PlayerBrakeAnimationState::enter() {
     animation_info_.offset_x=3*16;
     animation_info_.frame_count=1;
+    animation_info_.is_loop = false;
+    animation_info_.animation_time=0.3;
     PlayerAnimationStateBase::enter();
+    ENGINE_LOG_DEBUG("进入Brake状态   ")
+}
+
+
+void PlayerBrakeAnimationState::onAnimationFinish(Ref<Engine::System::SpriteAnimation> animation) {
+    PlayerAnimationStateBase::onAnimationFinish(animation);
+    ENGINE_LOG_DEBUG("Brake 动画播放完成   ")
+    getStateMachineInstance()->changeState(PlayerAnimationStateType::IDLE);
 }
 
 void PlayerCrouchAnimationState::enter() {

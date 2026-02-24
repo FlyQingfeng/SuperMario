@@ -14,11 +14,11 @@ Ref<Engine::GameObject> Engine::SceneBase::createGameObjectByType(const std::str
         return nullptr;
     }
     obj->init();
-    if (gameObjectTypeNumMap_.find(type_name)==gameObjectTypeNumMap_.end()) {
-        gameObjectTypeNumMap_[type_name]=0;
+    if (gameObjectTypeMap_.find(type_name)==gameObjectTypeMap_.end()) {
+        gameObjectTypeMap_[type_name]=std::vector<Ref<Engine::GameObject>>();
     }
-    gameObjectTypeNumMap_[type_name]++;
-    std::string name = type_name + std::to_string(gameObjectTypeNumMap_[type_name]);
+    gameObjectTypeMap_[type_name].push_back(obj);
+    std::string name = type_name + std::to_string(gameObjectTypeMap_[type_name].size());
     obj->setName(name);
     gameObjects_[name] = obj;
     return obj;
@@ -28,11 +28,9 @@ bool Engine::SceneBase::destroyGameObject(const std::string &name) {
     if (gameObjects_.find(name) != gameObjects_.end()) {
         auto obj = gameObjects_[name];
         std::string type_str = obj->getTypeName().data();
-        if (gameObjectTypeNumMap_.find(type_str) != gameObjectTypeNumMap_.end()) {
-            gameObjectTypeNumMap_[type_str] --;
-            if (gameObjectTypeNumMap_[type_str] <= 0) {
-                gameObjectTypeNumMap_.erase(type_str);
-            }
+        if (gameObjectTypeMap_.find(type_str) != gameObjectTypeMap_.end()) {
+            //从列表移除
+            gameObjectTypeMap_[type_str].erase(std::remove(gameObjectTypeMap_[type_str].begin(), gameObjectTypeMap_[type_str].end(), obj), gameObjectTypeMap_[type_str].end());
         }
         obj->destroy();
         gameObjects_.erase(name);
@@ -56,7 +54,7 @@ bool Engine::SceneBase::init() {
 
 void Engine::SceneBase::update(double deltaTime) {
     for (auto& [_,gameObject] : gameObjects_) {
-        if (gameObject->isActive()) {
+        if (gameObject->isActive() && gameObject->isTickEnable()) {
             gameObject->update(deltaTime);
         }
     }
@@ -83,10 +81,26 @@ int Engine::SceneBase::getGameObjectNum() {
 
 int Engine::SceneBase::getGameObjectNum(const std::string &type_name) {
     int num = 0;
-    if (gameObjectTypeNumMap_.find(type_name) != gameObjectTypeNumMap_.end()) {
-        num = gameObjectTypeNumMap_[type_name];
+    if (gameObjectTypeMap_.find(type_name) != gameObjectTypeMap_.end()) {
+        num = gameObjectTypeMap_[type_name].size();
     }
     return num;
+}
+
+std::vector<Ref<Engine::GameObject>> Engine::SceneBase::getGameObjects() {
+    std::vector<Ref<Engine::GameObject>> gameObjects;
+    for (auto& [_,gameObject] : gameObjects_) {
+        gameObjects.push_back(gameObject);
+    }
+    return gameObjects;
+}
+
+std::vector<Ref<Engine::GameObject>> Engine::SceneBase::getGameObjects(const std::string &type_name) {
+    std::vector<Ref<Engine::GameObject>> gameObjects;
+    if (gameObjectTypeMap_.find(type_name) != gameObjectTypeMap_.end()) {
+        auto gameObjects_ = gameObjectTypeMap_[type_name];
+    }
+    return gameObjects;
 }
 
 Engine::GameBase * Engine::SceneBase::getGame() {

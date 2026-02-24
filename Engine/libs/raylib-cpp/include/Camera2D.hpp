@@ -21,12 +21,29 @@ public:
         : ::Camera2D{offset, target, rotation, zoom} {}
 
     Camera2D& BeginMode() {
+        is_2d_mode=true;
         ::BeginMode2D(*this);
         return *this;
     }
 
     Camera2D& EndMode() {
         ::EndMode2D();
+        is_2d_mode=false;
+        return *this;
+    }
+
+    Camera2D& BeginUIMode() {
+        is_ui_mode=true;
+        if (is_2d_mode) {
+            ::EndMode2D();
+        }
+        return *this;
+    }
+    Camera2D& EndUIMode() {
+        if (is_2d_mode) {
+            ::BeginMode2D(*this);
+        }
+        is_ui_mode=false;
         return *this;
     }
 
@@ -55,6 +72,8 @@ public:
      */
     [[nodiscard]] Vector2 GetWorldToScreen(::Vector2 position) const { return ::GetWorldToScreen2D(position, *this); }
 protected:
+    bool is_2d_mode = false;//是否处于2d模式
+    bool is_ui_mode = false;//是否处于绘制UI模式
     void set(const ::Camera2D& camera) {
         offset = camera.offset;
         target = camera.target;

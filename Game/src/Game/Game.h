@@ -13,6 +13,7 @@
 namespace Game {
     class SuperMarioGame: public Engine::GameBase {
     public:
+        static SuperMarioGame& instance();
         SuperMarioGame();
         ~SuperMarioGame() override;
 

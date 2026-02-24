@@ -3,9 +3,14 @@
 //
 
 #include "GameBase.h"
-#include "raylib-cpp.hpp"
+#include "../libs/raylib-cpp/include/raylib-cpp.hpp"
 #include "Scene/SceneBase.h"
 #include "Utils/AssetManager/AssetManager.h"
+
+Engine::GameBase & Engine::GameBase::instance() {
+    static GameBase instance;
+    return instance;
+}
 
 Engine::GameBase::GameBase() {
 }
@@ -42,4 +47,8 @@ void Engine::GameBase::shutdown() {
 
 
 void Engine::GameBase::loadAssets() {
+}
+
+Ref<Engine::SceneBase> Engine::GameBase::loadLevel(const std::string &name) {
+    return nullptr;
 }

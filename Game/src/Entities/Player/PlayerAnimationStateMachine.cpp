@@ -37,7 +37,26 @@ void PlayerAnimationStateMachine::update(float deltaTime) {
 }
 
 void PlayerAnimationStateMachine::changeState(PlayerAnimationStateType newStateType) {
-    StateMachineBase<PlayerAnimationStateType>::changeState(newStateType);
+    //状态机
+    PlayerAnimationStateType currentStateType = getCurrentStateType();
+    if (currentStateType == newStateType) return;
+
+    bool canChange = false;
+    if (currentStateType == PlayerAnimationStateType::IDLE && (newStateType == PlayerAnimationStateType::WALK || newStateType == PlayerAnimationStateType::JUMP)) {
+        canChange=true;
+    }
+    if (currentStateType == PlayerAnimationStateType::WALK && (newStateType == PlayerAnimationStateType::BRAKE || newStateType == PlayerAnimationStateType::JUMP)) {
+        canChange=true;
+    }
+    if (currentStateType == PlayerAnimationStateType::BRAKE && (newStateType == PlayerAnimationStateType::IDLE || newStateType == PlayerAnimationStateType::JUMP)) {
+        canChange=true;
+    }
+    if (currentStateType == PlayerAnimationStateType::JUMP && newStateType == PlayerAnimationStateType::IDLE) {
+        canChange=true;
+    }
+    if (canChange) {
+        StateMachineBase<PlayerAnimationStateType>::changeState(newStateType);
+    }
 }
 
 PlayerAnimationStateType PlayerAnimationStateMachine::getCurrentStateType() const {

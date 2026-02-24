@@ -2,7 +2,7 @@
 #include "Engine.h"
 #include <filesystem>
 
-#include "ThirdParty/JsonWrapper.h"
+#include "JsonCpp/JsonWrapper.h"
 
 namespace Engine {
 

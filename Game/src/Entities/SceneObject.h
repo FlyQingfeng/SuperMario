@@ -9,9 +9,11 @@
 
 class SceneObject : public Engine::Sprite{
     DECLARE_GAMEOBJECT_CLASS(SceneObject)
-    REGISTER_CLASS_2_ARGS(GameObject, SceneObject, Vector2, Vector2);
 public:
     using Sprite::Sprite;
+
+
+    void render() override;
 
     RRectangle getBounds() const override;
 };

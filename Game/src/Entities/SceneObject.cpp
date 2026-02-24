@@ -4,11 +4,18 @@
 
 #include "SceneObject.h"
 
+
+void SceneObject::render() {
+    Sprite::render();
+    DrawRectangleLinesEx(getBounds(), 1, YELLOW);
+}
+
 RRectangle SceneObject::getBounds() const {
+    auto transform = getTransform();
     return {
-        position_.x,
-        position_.y,
-        size_.x * scale_.x,
-        size_.y * scale_.y
+        transform->getPosition().x,
+         transform->getPosition().y,
+        size_.x * transform->getScale().x,
+        size_.y * transform->getScale().y
     };
 }

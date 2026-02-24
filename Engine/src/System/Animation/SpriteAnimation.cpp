@@ -41,9 +41,6 @@ void Engine::System::SpriteAnimation::rePlay() {
     current_frame_index_ = 0;
     current_time_ = 0;
     startPlayerTime_=::GetTime();
-    if (frame_count_!=1) {
-        startAnimationTimer();
-    }
 }
 
 void Engine::System::SpriteAnimation::play() {
@@ -74,14 +71,16 @@ RRectangle Engine::System::SpriteAnimation::getCurrentFrame() {
     return frames_[current_frame_index_];
 }
 
-void Engine::System::SpriteAnimation::startAnimationTimer() {
-    timer_.start(frame_time_*1000,[this]() {
-        update();
-    }, true);
-}
 
-void Engine::System::SpriteAnimation::update() {
+void Engine::System::SpriteAnimation::update(float deltaTime) {
+    static float time = 0;
     if (!is_playing_) return;
+    current_time_ += deltaTime;
+    time += deltaTime;
+    if (time < frame_time_) {
+        return;
+    }
+    time=0;
     if (current_frame_index_ >= frame_count_-1) {
         if (is_loop_) {
             current_frame_index_ = 0;

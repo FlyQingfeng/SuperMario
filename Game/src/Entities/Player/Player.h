@@ -8,6 +8,15 @@
 #include "Engine.h"
 #include "PlayerStates/PlayerAnimationState.h"
 
+namespace Engine::Component2D {
+    class GravityComponent;
+}
+
+namespace Engine::Component2D {
+    class PhysicsBody2D;
+    class Transform2D;
+}
+
 class PlayerAnimationStateMachine;
 
 
@@ -57,6 +66,11 @@ public:
         auto flagValue = static_cast<PlayerStateFlag>(flagToToggle);
         return state_flag_ ^ flagValue;
     }
+
+    //碰撞处理
+    bool checkCollision(const Engine::Sprite* other) const override;
+    void collisionHandle(const Engine::Sprite* other);
+    void clearCollision();
 public:
     explicit Player(RVector2 pos, RVector2 size={0,0}, RVector2 scale={1,1}, float rotation=0,RColor color=WHITE);
     Player();
@@ -95,7 +109,20 @@ public:
         player_texture_rect_ = rect;
     }
     RRectangle getPlayerTextureRect() const { return player_texture_rect_; }
+
+    void addMoveInput(RVector2  input);
+    void jump();
+    void stopJump();
+
+    Ref<Engine::Component2D::PhysicsBody2D> getPhysicsBodyComponent() const { return physics_body_component_; }
+    Ref<Engine::Component2D::GravityComponent> getGravityComponent() const { return gravity_component_; }
 private:
+    Ref<Engine::Component2D::PhysicsBody2D> physics_body_component_;
+    Ref<Engine::Component2D::GravityComponent> gravity_component_;
+
+    bool has_collision_=false;
+    bool has_move_input=false;
+
     const std::vector<MutexState> mutex_list_={
         {PlayerStateType::Adult, PlayerStateType::Small},
         {PlayerStateType::Dead, PlayerStateType::Adult},
@@ -115,7 +142,7 @@ private:
     RRectangle player_texture_rect_={0,0,16,32};//默认x+80
     // Rectangle sprite_rect_={0,0,32,64};
 
-    Ptr<PlayerAnimationStateMachine> stateMachine_;
+    Ptr<PlayerAnimationStateMachine> animationStateMachine_;
 
     //状态
     PlayerStateFlag state_flag_=0;

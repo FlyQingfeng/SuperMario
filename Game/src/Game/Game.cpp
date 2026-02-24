@@ -9,14 +9,19 @@
 #include "Scenes/GameLevel.h"
 
 namespace Game {
+    SuperMarioGame & SuperMarioGame::instance() {
+        static SuperMarioGame instance;
+        return instance;
+    }
 
-    SuperMarioGame::SuperMarioGame()  {}
+    SuperMarioGame::SuperMarioGame() {
+    }
 
     SuperMarioGame::~SuperMarioGame() {}
 
     bool SuperMarioGame::initialize() {
         GameBase::initialize();
-        camera2d_=RCamera2D({0,0}, {0,0}, 0,1);
+        camera2d_=RCamera2D(raylib::Window::GetSize()/2, raylib::Window::GetSize()/2, 0,1);
         return true;
     }
 

@@ -4,7 +4,7 @@
 
 #include "Engine.h"
 #include <format>
-#include "raylib-cpp.hpp"
+#include "../libs/raylib-cpp/include/raylib-cpp.hpp"
 namespace Engine {
     GameEngine & GameEngine::getEngine() {
         static GameEngine instance;

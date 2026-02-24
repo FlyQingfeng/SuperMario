@@ -12,6 +12,9 @@
         {"x":6647, "y":538, "width":3250, "height":60}
     ],
     "pipe":[
+        {"x":1000, "y":350, "width": 83, "height": 84, "type":0},
+        {"x":1100, "y":350, "width": 83, "height": 84, "type":0},
+
         {"x":1201, "y":451, "width": 83, "height": 84, "type":0},
         {"x":1629, "y":409, "width": 83, "height":126, "type":0},
         {"x":1972, "y":366, "width": 83, "height":170, "type":0},

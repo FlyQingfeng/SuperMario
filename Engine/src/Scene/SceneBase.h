@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "DefType.h"
-#include "raylib-cpp.hpp"
+#include "../../libs/raylib-cpp/include/raylib-cpp.hpp"
 #include "Actor/ClassFactory.h"
 // #include "Graphics/Camera.h"
 
@@ -38,10 +38,10 @@ namespace Engine {
             obj->setName(name);
             obj->init();
             std::string type_str=T::getStaticTypeName().data();
-            if (gameObjectTypeNumMap_.find(type_str)==gameObjectTypeNumMap_.end()) {
-                gameObjectTypeNumMap_[type_str]=0;
+            if (gameObjectTypeMap_.find(type_str)==gameObjectTypeMap_.end()) {
+                gameObjectTypeMap_[type_str]=std::vector<Ref<Engine::GameObject>>();
             }
-            gameObjectTypeNumMap_[type_str]++;
+            gameObjectTypeMap_[type_str].push_back(obj);
             gameObjects_[name] = obj;
             return obj;
         }
@@ -62,10 +62,29 @@ namespace Engine {
         int getGameObjectNum();
         int getGameObjectNum(const std::string& type_name);
 
+
+        std::vector<Ref<GameObject>> getGameObjects();
+        std::vector<Ref<GameObject>> getGameObjects(const std::string& type_name);
+
+        template<class T>
+        std::vector<Ref<T>> getGameObjects() {
+            std::vector<Ref<T>> result;
+            std::string type_name = T::getStaticTypeName().data();
+            if (gameObjectTypeMap_.find(type_name) != gameObjectTypeMap_.end()) {
+                for (const auto& obj : gameObjectTypeMap_[type_name]) {
+                    auto casted_obj = std::dynamic_pointer_cast<T>(obj);
+                    if (casted_obj) {
+                        result.push_back(casted_obj);
+                    }
+                }
+            }
+            return result;
+        }
+
         virtual Engine::GameBase* getGame();
     protected:
-        std::unordered_map<std::string,int> gameObjectTypeNumMap_;
-        std::unordered_map<std::string,Ref<Engine::GameObject>> gameObjects_;
+        std::unordered_map<std::string,std::vector<Ref<Engine::GameObject>>> gameObjectTypeMap_;
+        std::unordered_map<std::string,Ref<Engine::GameObject>> gameObjects_; // 游戏对象名称 -> 游戏对象
 
         Engine::GameBase* gameBase_=nullptr;
     };

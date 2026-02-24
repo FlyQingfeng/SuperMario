@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # ============ 路径定义 ============
 set(ENGINE_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
-set(LIBS_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../libs)
+set(LIBS_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/libs)
 
 # ============ 第三方库：raylib ============
 set(RAYLIB_PATH "${LIBS_ROOT}/raylib")

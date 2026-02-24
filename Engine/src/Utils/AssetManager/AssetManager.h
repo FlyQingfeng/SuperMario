@@ -8,7 +8,7 @@
 #include <string>
 
 #include "DefType.h"
-#include "raylib-cpp.hpp"
+#include "../../../libs/raylib-cpp/include/raylib-cpp.hpp"
 #include "TextureRegistry.h"
 namespace Engine {
     //资源管理类

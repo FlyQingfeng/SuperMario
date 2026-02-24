@@ -3,7 +3,7 @@
 
 #include <string>
 #include <memory>
-#include "raylib-cpp.hpp"
+#include "../../libs/raylib-cpp/include/raylib-cpp.hpp"
 #include "ClassFactory.h"
 #include "DefType.h"
 #include "Register/ClassTypeRegistry.h"
@@ -42,7 +42,9 @@ namespace Engine {
         // ============ 生命周期 ============
         virtual bool init();
         virtual void update(float deltaTime);
+        virtual void updateComponents(float deltaTime);
         virtual void render();
+        virtual void renderComponents();
         virtual void destroy();
 
         virtual ~GameObject();
@@ -81,6 +83,25 @@ namespace Engine {
             }
             return component;
         }
+
+        template<typename T, std::enable_if_t<std::is_base_of_v<Engine::Component, T>, int> = 0>
+        Ref<T> getComponent() {
+            auto it = components_.find(T::getComponentStaticTypeName().data());
+            if (it == components_.end()) return nullptr;
+            auto component = std::dynamic_pointer_cast<T>(it->second);
+            if (!component) {
+                return nullptr;
+            }
+            return component;
+        }
+
+        //启用tick
+        void enableTick(bool enable) {
+            tick_enable_ = enable;
+        }
+        bool isTickEnable() const {
+            return tick_enable_;
+        }
     protected:
         std::unordered_map<std::string, Ref<Engine::Component>> components_;
         //组件类型对应的全部组件
@@ -94,7 +115,8 @@ namespace Engine {
         bool active_;           // 是否激活
         bool markedForDestroy_; // 是否标记销毁
 
-
+        //启用tick
+        bool tick_enable_ = true;
     };
 
     // ============ 智能指针类型 ============

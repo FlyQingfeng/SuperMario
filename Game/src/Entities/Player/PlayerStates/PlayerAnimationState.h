@@ -75,6 +75,8 @@ public:
     using PlayerAnimationStateBase::PlayerAnimationStateBase;
 
     void enter() override;
+
+    void update(float deltaTime) override;
 };
 
 // 移动
@@ -83,6 +85,8 @@ public:
     using PlayerAnimationStateBase::PlayerAnimationStateBase;
 
     void enter() override;
+
+    void update(float deltaTime) override;
 };
 
 // 跳跃
@@ -113,6 +117,8 @@ public:
     using PlayerAnimationStateBase::PlayerAnimationStateBase;
 
     void enter() override;
+
+    void onAnimationFinish(Ref<Engine::System::SpriteAnimation> animation) override;
 };
 
 // 蹲下

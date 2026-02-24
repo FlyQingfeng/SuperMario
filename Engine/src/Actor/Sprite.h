@@ -4,7 +4,10 @@
 
 #ifndef SUPERMARIOPROJECT_SPRITE_H
 #define SUPERMARIOPROJECT_SPRITE_H
+#include <complex.h>
+
 #include "GameObject.h"
+#include "Component/Transform2D.h"
 
 namespace Engine {
     class Sprite : public GameObject{
@@ -23,23 +26,33 @@ namespace Engine {
         ~Sprite() override;
 
         // ============  getter/setter ============
-        raylib::Vector2 getPosition() const { return position_; }
-        void setPosition(float x, float y) { position_ = {x, y}; }
-        void setPosition(Vector2 pos) { position_ = pos; }
+        raylib::Vector2 getPosition() const {
+            return transform_->getPosition();
+        }
+        virtual void setPosition(float x, float y) {
+            transform_->setPosition(RVector2{x,y});
+        }
+        virtual void setPosition(RVector2 pos) {
+            transform_->setPosition(pos);
+        }
 
         raylib::Vector2 getSize() const { return size_; }
-        void setSize(float width, float height) { size_ = {width, height}; }
-        void setSize(raylib::Vector2 size) { size_ = size; }
+        virtual void setSize(float width, float height) { size_ = RVector2{width, height}; }
+        virtual void setSize(raylib::Vector2 size) { size_ = size; }
 
-        float getRotation() const { return rotation_; }
-        void setRotation(float rotation) { rotation_ = rotation; }
+        virtual float getRotation() const {
+            return transform_->getRotation();
+        }
+        virtual void setRotation(float rotation) {
+            transform_->setPosition(rotation);
+        }
 
         raylib::Color getColor() const { return color_; }
         void setColor(raylib::Color color) { color_ = color; }
 
         // ============ 变换 ============
-        void translate(float dx, float dy);
-        void scale(float sx, float sy);
+        virtual void translate(float dx, float dy);
+        virtual void scale(float sx, float sy);
 
         // ============ 碰撞 ============
         virtual raylib::Rectangle getBounds() const;
@@ -66,17 +79,19 @@ namespace Engine {
         bool getIsFlipY() const {
             return is_flip_y_;
         }
+
+        Ref<Component2D::Transform2D> getTransform() const {
+            return transform_;
+        }
     private:
         bool is_flip_x_=false;
         bool is_flip_y_=false;
+        Ref<Component2D::Transform2D> transform_;
+
     protected:
         Ref<const RTexture>  paper2D_;//绘制的图片
 
-
-        raylib::Vector2 position_;      // 位置
         raylib::Vector2 size_;          // 大小
-        raylib::Vector2 scale_;         // 缩放
-        float rotation_;        // 旋转角度（弧度）
         raylib::Color color_;           // 颜色
 
         friend class SpriteState;

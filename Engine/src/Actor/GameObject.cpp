@@ -38,13 +38,27 @@ bool GameObject::init() {
 
 // ============ 更新 ============
 void GameObject::update(float deltaTime) {
-    // 基类默认不做什么
-    // 子类可以重写
+    updateComponents(deltaTime);
+}
+
+void GameObject::updateComponents(float deltaTime) {
+    for (auto& component : components_) {
+        if (!component.second->isActive()) continue;
+        component.second->update(deltaTime);
+    }
 }
 
 // ============ 渲染 ============
 void GameObject::render() {
     if (!active_) return;
+    renderComponents();
+}
+
+void GameObject::renderComponents() {
+    for (auto& component : components_) {
+        if (!component.second->isActive()) continue;
+        component.second->render();
+    }
 }
 
 // ============ 销毁 ============
@@ -75,17 +89,28 @@ bool GameObject::addComponent(std::string name, Ref<Engine::Component> component
     if (components_.find(name) != components_.end()) {
         return false;
     }
+    component->setGameObject(this);
+    if (!component->isInit()) {
+        if (!component->init()) {
+            return false;
+        }
+    }
     components_[name] = std::move(component);
     if (component_type_map_.find(name) != component_type_map_.end()) {
         component_type_map_[name]=std::vector<Ref<Component>>();
     }
     component_type_map_[components_[name]->getComponentTypeName().data()].push_back(components_[name]);
+#ifdef ENGINE_DEBUG
+    ENGINE_LOG_DEBUG("{}({})添加{}({})组件成功", getTypeName(),name_, name, components_[name]->getComponentTypeName());
+#endif
+
     return true;
 }
 
 void GameObject::removeComponent(const std::string &name) {
     if (components_.find(name) != components_.end()) {
         auto component = components_[name];
+        component->setGameObject(nullptr);
         components_.erase(name);
         component_type_map_[component->getComponentTypeName().data()].erase(std::find(component_type_map_[component->getComponentTypeName().data()].begin(), component_type_map_[component->getComponentTypeName().data()].end(), component));
     }

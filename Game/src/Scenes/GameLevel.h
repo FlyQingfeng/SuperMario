@@ -4,10 +4,10 @@
 
 #ifndef SUPERMARIOPROJECT_LEVEL1_H
 #define SUPERMARIOPROJECT_LEVEL1_H
-#include <unordered_map>
+
+#include "Engine.h"
 #include "Game/Game.h"
-#include "Scene/SceneBase.h"
-#include "ThirdParty/JsonWrapper.h"
+
 
 class Player;
 
@@ -36,6 +36,7 @@ protected:
 
     template<class T>
     void loadGameObjectsForJson(std::string type_name, Engine::Json::JsonObject json) {
+        static_assert( std::is_base_of_v<Engine::GameObject, T>, "T 必须继承自 GameObject ");
         Engine::Json::JsonArray ground_array = json.get(type_name).toArray();
         for (int i = 0; i < ground_array.size(); i++) {
             auto json_obj = ground_array.get(i).toObject();
@@ -46,8 +47,9 @@ protected:
             RVector2 size = RVector2{};
             size.x = json_obj.get("width").asInt();
             size.y = json_obj.get("height").asInt();
-            Ref<T> obj = createGameObject<T>(type_name + std::to_string(i),pos, size);
+            Ref<T> obj = createGameObject<T>(type_name + std::to_string(i));
             obj->setPosition(pos.x, pos.y);
+            obj->setSize(size.x, size.y);
         }
     }
 private:

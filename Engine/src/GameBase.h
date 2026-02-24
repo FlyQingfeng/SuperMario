@@ -12,7 +12,7 @@ namespace Engine {
 
     class GameBase {
     public:
-        GameBase();
+        static GameBase& instance();
         virtual ~GameBase();
 
         virtual bool initialize();
@@ -21,8 +21,9 @@ namespace Engine {
         virtual void renderUi();
         virtual void shutdown();
     protected:
+        GameBase();
         virtual void loadAssets();
-        virtual Ref<Engine::SceneBase> loadLevel(const std::string &name) = 0;
+        virtual Ref<Engine::SceneBase> loadLevel(const std::string &name);
         Ref<Engine::SceneBase> currenScenes_;
     };
 

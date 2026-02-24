@@ -5,8 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include <filesystem>
-#include "cJSON.h"
-#include "ThirdParty/JsonWrapper.h"
+#include "JsonCpp/JsonWrapper.h"
 
 namespace Engine {
 

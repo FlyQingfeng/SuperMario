@@ -10,7 +10,7 @@
 #include <unordered_map>
 
 #include "DefType.h"
-#include "raylib-cpp.hpp"
+#include "../../libs/raylib-cpp/include/raylib-cpp.hpp"
 
 namespace Engine {
 

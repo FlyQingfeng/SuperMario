@@ -4,9 +4,14 @@
 
 #include "Sprite.h"
 
+#include "Component/Transform2D.h"
+
 
 bool Engine::Sprite::init() {
     GameObject::init();
+    if (addComponent(std::make_shared<Engine::Component2D::Transform2D>())) {
+        transform_ = getComponent<Engine::Component2D::Transform2D>();
+    }
     paper2D_=loadPaper2D();
     return true;
 }
@@ -17,14 +22,6 @@ void Engine::Sprite::update(float deltaTime) {
 
 void Engine::Sprite::render() {
     GameObject::render();
-    if (paper2D_&&paper2D_->IsValid()) {
-        paper2D_->Draw(position_, rotation_, scale_.x, color_);
-    }
-#ifdef ENGINE_DEBUG
-    DrawRectangleLinesEx( getBounds(), 1, YELLOW);
-    DrawText(name_.c_str(), position_.x, position_.y, 20, BLUE);
-#endif
-
 }
 
 void Engine::Sprite::destroy() {
@@ -36,13 +33,11 @@ Engine::Sprite::~Sprite() {
 
 // ============ 变换 ============
 void Engine::Sprite::translate(float dx, float dy) {
-    position_.x += dx;
-    position_.y += dy;
+    transform_->translate(dx,dy);
 }
 
 void Engine::Sprite::scale(float sx, float sy) {
-    scale_.x *= sx;
-    scale_.y *= sy;
+    transform_->scale(sx,sy);
     size_.x *= sx;
     size_.y *= sy;
 }
@@ -50,10 +45,10 @@ void Engine::Sprite::scale(float sx, float sy) {
 // ============ 碰撞 ============
 raylib::Rectangle Engine::Sprite::getBounds() const {
     return {
-        position_.x - size_.x/2,
-        position_.y - size_.y/2,
-        size_.x * scale_.x,
-        size_.y * scale_.y
+        transform_->getPosition().x - size_.x/2,
+        transform_->getPosition().y - size_.y/2,
+        size_.x * transform_->getScale().x,
+        size_.y * transform_->getScale().y
     };
 }
 
@@ -69,11 +64,8 @@ bool Engine::Sprite::checkCollision(const Engine::Sprite* other) const {
 }
 
 
-Engine::Sprite::Sprite(raylib::Vector2 pos, raylib::Vector2 size, raylib::Vector2 scale, float rotation, raylib::Color color) \
-    : position_(pos),
-      size_(size),
-      scale_(scale),
-      rotation_(rotation),
+Engine::Sprite::Sprite(raylib::Vector2 pos, raylib::Vector2 size, raylib::Vector2 scale, float rotation, raylib::Color color)
+    : size_(size),
       color_(color)
 {
 }
@@ -92,7 +84,7 @@ void Engine::Sprite::DrawPaper2D(raylib::Rectangle source, raylib::Rectangle des
     if (is_flip_y_) {
         // source.height*=-1;
     }
-    paper2D_->Draw(source, dest, origin,rotation_, color_);
+    paper2D_->Draw(source, dest, origin,transform_->getRotation(), color_);
 }
 
 void Engine::Sprite::setFlip(bool is_flip) {

@@ -5,6 +5,7 @@
 #include "Component.h"
 
 bool Engine::Component::init() {
+    is_init_=true;
     return true;
 }
 
