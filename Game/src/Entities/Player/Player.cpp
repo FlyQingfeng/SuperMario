@@ -16,43 +16,100 @@ bool Player::checkCollision(const Engine::Sprite *other) const {
     return Sprite::checkCollision(other);
 }
 
+// 碰撞方向枚举
+enum class CollisionDirection {
+    NONE,
+    TOP,
+    BOTTOM,
+    LEFT,
+    RIGHT
+};
+
+// 计算碰撞分离量和方向
+static CollisionDirection calculateCollisionResponse(RRectangle a, RRectangle b,
+                                                     float& penetrationX, float& penetrationY) {
+    // 计算中心点
+    float aCenterX = a.x + a.width / 2;
+    float aCenterY = a.y + a.height / 2;
+    float bCenterX = b.x + b.width / 2;
+    float bCenterY = b.y + b.height / 2;
+
+    // 计算重叠
+    float dx = (bCenterX - aCenterX);
+    float dy = (bCenterY - aCenterY);
+
+    float overlapX = (a.width / 2 + b.width / 2) - abs(dx);
+    float overlapY = (a.height / 2 + b.height / 2) - abs(dy);
+
+    penetrationX = overlapX;
+    penetrationY = overlapY;
+
+    // 确定碰撞方向（选择重叠最小的轴）
+    if (overlapX < overlapY) {
+        // dx > 0 表示 other 在玩家右边，玩家撞到了 other 的左侧，即玩家的右侧碰撞
+        // dx < 0 表示 other 在玩家左边，玩家撞到了 other 的右侧，即玩家的左侧碰撞
+        return (dx > 0) ? CollisionDirection::RIGHT : CollisionDirection::LEFT;
+    } else {
+        // dy > 0 表示 other 在玩家上边，玩家撞到了 other 的底部，即玩家的顶部碰撞
+        // dy < 0 表示 other 在玩家下边，玩家撞到了 other 的顶部，即玩家的底部碰撞
+        return (dy > 0) ? CollisionDirection::TOP : CollisionDirection::BOTTOM;
+    }
+}
+
 void Player::collisionHandle(const Engine::Sprite *other) {
-    RRectangle collision_box=getBounds();
-    RRectangle other_collision_box=other->getBounds();
+    if (!other) return;
 
-    has_collision_=true;
+    RRectangle collision_box = getBounds();
+    RRectangle other_collision_box = other->getBounds();
 
-    float top=collision_box.y;
-    float bottom=collision_box.y+collision_box.height;
-    float left=collision_box.x;
-    float right=collision_box.x+collision_box.width;
+    float penetrationX = 0, penetrationY = 0;
+    CollisionDirection dir = calculateCollisionResponse(collision_box, other_collision_box, penetrationX, penetrationY);
 
-    float top_other=other_collision_box.y;
-    float bottom_other=other_collision_box.y+other_collision_box.height;
-    float left_other=other_collision_box.x;
-    float right_other=other_collision_box.x+other_collision_box.width;
+    has_collision_ = true;
 
-    bool form_top = top <= top_other;
-    bool form_bottom = bottom >= bottom_other;
-    bool form_right = right >= right_other;
-    bool form_left = left <= left_other;
-    // ENGINE_LOG_DEBUG("碰撞 ");
 
-    if (form_top) {
-        ENGINE_LOG_DEBUG("碰撞顶边缘 ");
-    }else if (form_left) {
-        ENGINE_LOG_DEBUG("碰撞左边缘 ");
-    }else if (form_right) {
-        ENGINE_LOG_DEBUG("碰撞右边缘 ");
-    }
-    else if (form_bottom) {
-        ENGINE_LOG_DEBUG("碰撞底边缘 ");
+    // 根据碰撞方向进行响应
+    switch (dir) {
+        case CollisionDirection::TOP: {
+            // 从上方碰撞 - 玩家踩到地面（砖块顶部）
+            getTransform()->translate(0, -penetrationY);
+            // 停止垂直速度
+            RVector2 vel = getPhysicsBodyComponent()->getVelocity();
+            getPhysicsBodyComponent()->setVelocity(RVector2{vel.x, 0});
+            stopJump();
+            is_grounded_ = true;
+            // ENGINE_LOG_DEBUG("TOP碰撞修正: {}, 玩家新位置Y: {}", -penetrationY, getTransform()->getPosition().y);
+            break;
+        }
+        case CollisionDirection::BOTTOM: {
+            // 从下方碰撞 - 玩家撞到砖块底部（头顶撞墙）
+            getTransform()->translate(0, penetrationY);
+            RVector2 vel = getPhysicsBodyComponent()->getVelocity();
+            getPhysicsBodyComponent()->setVelocity(RVector2{vel.x, 0});
+            // ENGINE_LOG_DEBUG("BOTTOM碰撞修正: {}", penetrationY);
+            break;
+        }
+        case CollisionDirection::LEFT: {
+            // 从左侧碰撞 - 玩家撞到砖块右侧
+            getTransform()->translate(penetrationX, 0);
+            RVector2 vel = getPhysicsBodyComponent()->getVelocity();
+            getPhysicsBodyComponent()->setVelocity(RVector2{0, vel.y});
+            // ENGINE_LOG_DEBUG("LEFT碰撞修正: {}", penetrationX);
+            break;
+        }
+        case CollisionDirection::RIGHT: {
+            // 从右侧碰撞 - 玩家撞到砖块左侧
+            getTransform()->translate(-penetrationX, 0);
+            RVector2 vel = getPhysicsBodyComponent()->getVelocity();
+            getPhysicsBodyComponent()->setVelocity(RVector2{0, vel.y});
+            // ENGINE_LOG_DEBUG("RIGHT碰撞修正: {}", -penetrationX);
+            break;
+        }
+        default:
+            break;
     }
 }
 
-void Player::clearCollision() {
-    has_collision_=false;
-}
 
 Player::Player(RVector2 pos, RVector2 size, RVector2 scale, float rotation, RColor color)
     : Sprite(pos, size, scale, rotation, color)
@@ -77,7 +134,7 @@ bool Player::init() {
         physics_body_component_=getComponent<Engine::Component2D::PhysicsBody2D>();
     }
     auto gravity_comp = std::make_shared<Engine::Component2D::GravityComponent>();
-    gravity_comp->setGravityScale(30);
+    gravity_comp->setGravityScale(1.0f);
     if (addComponent(gravity_comp)) {
         gravity_component_=getComponent<Engine::Component2D::GravityComponent>();
     }
@@ -108,7 +165,9 @@ void Player::render() {
     DrawPaper2D(source_rect,sprite_rect,RVector2{0,0});
     Game::SuperMarioGame::instance().getCamera2D().BeginUIMode();
     raylib::DrawText(std::format("pos:({},{})",getTransform()->getPosition().x,getTransform()->getPosition().y),10,10,20,WHITE);
-    raylib::DrawText(std::format("speed:({},{})",getPhysicsBodyComponent()->getVelocity().x,getPhysicsBodyComponent()->getVelocity().y),10,30,20,WHITE);
+    float vx = getPhysicsBodyComponent()->getVelocity().x;
+    float vy = getPhysicsBodyComponent()->getVelocity().y;
+    raylib::DrawText(std::format("speed:({},{})",vx,vy),10,30,20,WHITE);
     raylib::DrawText(std::format("state:{}",(int)animationStateMachine_->getCurrentStateType()),10,50,20,WHITE);
     Game::SuperMarioGame::instance().getCamera2D().EndUIMode();
 }
@@ -139,21 +198,20 @@ void Player::keyControlHandle(float deltaTime) {
         jump();
     }
     float speed=10000;
+    RVector2 move_input={0,0};
     if (IsKeyDown(KEY_A)) {
         setFlipX(true);
-        addMoveInput({-speed,0});
+        move_input.x = -speed;
     }else if ( IsKeyDown(KEY_D)) {
         setFlipX(false);
-        addMoveInput({speed,0});
-    }else if (IsKeyDown(KEY_W)) {
-        addMoveInput({0,-speed});
+        move_input.x = speed;
+    }
+    if (IsKeyDown(KEY_W)) {
+        move_input.y = -speed;
     }else if (IsKeyDown(KEY_S)) {
-        addMoveInput({0,speed});
+        move_input.y = speed;
     }
-    else {
-        has_move_input=false;
-        getPhysicsBodyComponent()->setVelocity(RVector2{0,0});
-    }
+    addMoveInput(move_input);
 }
 
 bool Player::isMutex(PlayerStateFlag flag, PlayerStateFlag add_flag_value) {
@@ -204,11 +262,16 @@ void Player::addMoveInput(RVector2 input) {
 
 
 void Player::jump() {
-    getPhysicsBodyComponent()->applyForce(RVector2{0,-2000});
+    if (!is_grounded_) return;
+    // getGravityComponent()->setEnabled(false);
+    getPhysicsBodyComponent()->applyForce(RVector2{0, -2000});
+    is_grounded_ = false;
     switchAnimationState(PlayerAnimationStateType::JUMP);
 }
 
 void Player::stopJump() {
+
+    // getGravityComponent()->setEnabled(true);
     switchAnimationState(PlayerAnimationStateType::IDLE);
 }
 

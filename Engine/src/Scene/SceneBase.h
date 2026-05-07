@@ -84,7 +84,7 @@ namespace Engine {
         virtual Engine::GameBase* getGame();
     protected:
         std::unordered_map<std::string,std::vector<Ref<Engine::GameObject>>> gameObjectTypeMap_;
-        std::unordered_map<std::string,Ref<Engine::GameObject>> gameObjects_; // 游戏对象名称 -> 游戏对象
+        std::unordered_map<std::string,Ref<Engine::GameObject>> gameObjects_;
 
         Engine::GameBase* gameBase_=nullptr;
     };

@@ -33,7 +33,6 @@ void GameLevel::update(double deltaTime) {
             player_->collisionHandle(obj.get());
         }
     }
-    player_->clearCollision();
 
     RCamera2D& camera = getGame()->getCamera2D();
     RVector2 pos=player_->getPosition();
@@ -70,7 +69,10 @@ void GameLevel::loadGameObjectForJson() {
     std::string image_name = level_json_.get("image_name").asString();
 
     tilesetTexture_ = Engine::AssetManager::instance().loadTexture(image_name+".png");
-
+    if (tilesetTexture_ == nullptr) {
+        ENGINE_LOG_ERROR("加载地图图片失败");
+        return;
+    }
     loadGameObjectsForJson<SceneObject>("ground",level_json_);
     loadGameObjectsForJson<SceneObject>("pipe",level_json_);
     loadGameObjectsForJson<SceneObject>("step",level_json_);
@@ -79,7 +81,7 @@ void GameLevel::loadGameObjectForJson() {
 
     //加载玩家
     player_ = createGameObject<Player>("player");
-    player_->setPosition(1000, 100);
+    player_->setPosition(1040, 100);
 
 }
 

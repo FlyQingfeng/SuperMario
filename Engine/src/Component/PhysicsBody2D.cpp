@@ -9,7 +9,7 @@
 namespace Engine::Component2D {
     PhysicsBody2D::PhysicsBody2D()
         : transformRef(nullptr), velocity(0.0f, 0.0f), acceleration(0.0f, 0.0f),
-          totalForce(0.0f, 0.0f), mass(1.0f), isStatic(false), friction(0.0f) {
+          totalForce(0.0f, 0.0f), mass(1.0f), isStatic(false), friction(10.0f) {
     }
 
     bool PhysicsBody2D::init() {
@@ -26,30 +26,33 @@ namespace Engine::Component2D {
     void PhysicsBody2D::update(float deltaTime) {
         if (isStatic || !transformRef || !deltaTime) return;
 
-        ENGINE_LOG_DEBUG("deltaTime={}",deltaTime);
-
         // 将累积的力应用于加速  (F = ma => a = F/m)
         RVector2 netAcceleration = acceleration; // From setAcceleration
         netAcceleration.x += totalForce.x / mass;
         netAcceleration.y += totalForce.y / mass;
 
-        // 施加摩擦 （可选，作用与速度相反）
+        // 施加摩擦
         if (friction > 0.0f) {
-            float frictionMagnitude = friction * mass * 980.0f; // Assuming gravity-like unit for friction
-            RVector2 frictionForce = {-velocity.x, -velocity.y};
-            float velMag = sqrt(velocity.x * velocity.x + velocity.y * velocity.y);
-            if (velMag > 0) {
-                frictionForce.x = (frictionForce.x / velMag) * frictionMagnitude;
-                frictionForce.y = (frictionForce.y / velMag) * frictionMagnitude;
-
-                netAcceleration.x += frictionForce.x / mass;
-                netAcceleration.y += frictionForce.y / mass;
-            }
+            auto frictionForce = -velocity * friction;
+            netAcceleration += frictionForce / mass;
         }
 
         // 更新速度 (v = u + a*t)
         velocity.x += netAcceleration.x * deltaTime;
         velocity.y += netAcceleration.y * deltaTime;
+
+        // 限制最大速度，防止穿透
+        float maxSpeed = 800.0f;
+        float minSpeed = 0.1f;
+        float signed_x = velocity.x < 0 ? -1 : 1;
+        float signed_y = velocity.y < 0 ? -1 : 1;
+        if (abs(velocity.x) > maxSpeed) velocity.x = maxSpeed * signed_x;
+        if (abs(velocity.x) < minSpeed) velocity.x = 0;
+        if (abs(velocity.y) > maxSpeed) velocity.y = maxSpeed * signed_y;
+        if (abs(velocity.y) < minSpeed) velocity.y = 0;
+
+
+        // ENGINE_LOG_DEBUG("速度:{}", velocity.y)
 
         // 更新变换 (s = s0 + v*t)
         RVector2 newPos = transformRef->getPosition();
@@ -64,7 +67,6 @@ namespace Engine::Component2D {
 
     void PhysicsBody2D::render() {
         // ENGINE_LOG_DEBUG("绘制");
-        // Debug rendering could show velocity vector
         RVector2 pos = transformRef ? transformRef->getPosition() : RVector2{0, 0};
         DrawCircleLinesV(pos, 150.0f, BLUE);
         // DrawLineV(pos, Vector2Add(pos, Vector2Scale(velocity, 0.1f)), GREEN);

@@ -20,21 +20,20 @@ int main() {
     auto lastTime = std::chrono::steady_clock::now();
     float deltaTime = 0.0f;
     while (!Engine::shouldClose()) {
+        // 计算当前帧的 deltaTime
+        auto currentTime = std::chrono::steady_clock::now();
+        deltaTime = std::chrono::duration<float>(currentTime - lastTime).count();
+        lastTime = currentTime;
+
         // 引擎更新
         Engine::update();
         // 游戏更新
         game.update(deltaTime);
-        // ENGINE_LOG_DEBUG("%f", deltaTime);
 
         // 绘制
         Engine::beginDraw();
         game.render();
         Engine::endDraw();
-
-
-        auto currentTime = std::chrono::steady_clock::now();
-        deltaTime = std::chrono::duration<float>(currentTime - lastTime).count();
-        lastTime = currentTime;
     }
 
     // ============ 清理 ============

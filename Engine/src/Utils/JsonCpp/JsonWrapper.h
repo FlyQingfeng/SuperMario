@@ -159,7 +159,7 @@ private:
     cJSON* json_value_;
 };
 
-// JSON 对象类
+
 class JsonObject : public JsonValue {
 public:
     JsonObject() : JsonValue(cJSON_CreateObject()) {}
