@@ -27,6 +27,7 @@ int main() {
 
         // 引擎更新
         Engine::update();
+
         // 游戏更新
         game.update(deltaTime);
 

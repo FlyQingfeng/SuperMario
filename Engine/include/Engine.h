@@ -114,6 +114,8 @@ using Engine::GameBase;
 #include "Actor/Actor.h"
 #include "Actor/Sprite.h"
 
+#include "Transform2D.h"
 
+#include "System/Physic/PhysicManager2D.h"
 
 #endif //SUPERMARIO_ENGINE_H

@@ -4,13 +4,13 @@
 
 #include "Sprite.h"
 
-#include "Component/Transform2D.h"
+#include "Component/TransformComponent2D.h"
 
 
 bool Engine::Sprite::init() {
     GameObject::init();
-    if (addComponent(std::make_shared<Engine::Component2D::Transform2D>())) {
-        transform_ = getComponent<Engine::Component2D::Transform2D>();
+    if (addComponent(std::make_shared<Engine::Component2D::TransformComponent2D>())) {
+        transform_ = getComponent<Engine::Component2D::TransformComponent2D>();
     }
     paper2D_=loadPaper2D();
     return true;
@@ -63,6 +63,9 @@ bool Engine::Sprite::checkCollision(const Engine::Sprite* other) const {
     return CheckCollisionRecs(myBounds, otherBounds);
 }
 
+void Engine::Sprite::collisionHandle(const Engine::Sprite *other) {
+
+}
 
 Engine::Sprite::Sprite(raylib::Vector2 pos, raylib::Vector2 size, raylib::Vector2 scale, float rotation, raylib::Color color)
     : size_(size),

@@ -6,6 +6,8 @@
 #include "Actor/GameObject.h"
 #include "Actor/Actor.h"
 #include "GameBase.h"
+#include "System/EventBus/EngineEvent.h"
+#include "System/Physic/PhysicManager2D.h"
 
 Ref<Engine::GameObject> Engine::SceneBase::createGameObjectByType(const std::string &type_name)  {
     //如果已经有该名字的物体
@@ -58,6 +60,7 @@ void Engine::SceneBase::update(double deltaTime) {
             gameObject->update(deltaTime);
         }
     }
+    Engine::System::PhysicManager2D::getInstance().update(deltaTime);
 }
 
 void Engine::SceneBase::render() {
@@ -70,6 +73,7 @@ void Engine::SceneBase::destroy() {
     for (auto& [_,gameObject] : gameObjects_) {
         gameObject->destroy();
     }
+    Engine::System::PhysicManager2D::getInstance().clear();
 }
 
 Engine::SceneBase::~SceneBase() {

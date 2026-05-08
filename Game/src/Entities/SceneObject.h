@@ -12,10 +12,17 @@ class SceneObject : public Engine::Sprite{
 public:
     using Sprite::Sprite;
 
+    bool init() override;
 
     void render() override;
 
     RRectangle getBounds() const override;
+
+    void setSize(float width, float height) override;
+    void setSize(raylib::Vector2 size) override;
+
+private:
+    void updatePhysicsBodyBounds();
 };
 
 #endif //SUPERMARIOPROJECT_SCENEOBJECT_H

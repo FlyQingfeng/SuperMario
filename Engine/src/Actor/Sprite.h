@@ -7,7 +7,7 @@
 #include <complex.h>
 
 #include "GameObject.h"
-#include "Component/Transform2D.h"
+#include "Component/TransformComponent2D.h"
 
 namespace Engine {
     class Sprite : public GameObject{
@@ -57,6 +57,7 @@ namespace Engine {
         // ============ 碰撞 ============
         virtual raylib::Rectangle getBounds() const;
         virtual bool checkCollision(const Engine::Sprite* other) const;
+        virtual void collisionHandle(const Engine::Sprite* other);
 
         // Sprite();
         Sprite(raylib::Vector2 pos ={0,0}, raylib::Vector2 size={0,0}, raylib::Vector2 scale={1,1}, float rotation=0,raylib::Color color=WHITE);
@@ -80,13 +81,13 @@ namespace Engine {
             return is_flip_y_;
         }
 
-        Ref<Component2D::Transform2D> getTransform() const {
+        Ref<Component2D::TransformComponent2D> getTransform() const {
             return transform_;
         }
     private:
         bool is_flip_x_=false;
         bool is_flip_y_=false;
-        Ref<Component2D::Transform2D> transform_;
+        Ref<Component2D::TransformComponent2D> transform_;
 
     protected:
         Ref<const RTexture>  paper2D_;//绘制的图片

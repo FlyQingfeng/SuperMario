@@ -8,108 +8,9 @@
 #include "res.h"
 #include "Component/GravityComponent.h"
 #include "Component/PhysicsBody2D.h"
-#include "Component/Transform2D.h"
+#include "Component/TransformComponent2D.h"
 #include "Game/Game.h"
 #include "Utils/AssetManager/AssetManager.h"
-
-bool Player::checkCollision(const Engine::Sprite *other) const {
-    return Sprite::checkCollision(other);
-}
-
-// 碰撞方向枚举
-enum class CollisionDirection {
-    NONE,
-    TOP,
-    BOTTOM,
-    LEFT,
-    RIGHT
-};
-
-// 计算碰撞分离量和方向
-static CollisionDirection calculateCollisionResponse(RRectangle a, RRectangle b,
-                                                     float& penetrationX, float& penetrationY) {
-    // 计算中心点
-    float aCenterX = a.x + a.width / 2;
-    float aCenterY = a.y + a.height / 2;
-    float bCenterX = b.x + b.width / 2;
-    float bCenterY = b.y + b.height / 2;
-
-    // 计算重叠
-    float dx = (bCenterX - aCenterX);
-    float dy = (bCenterY - aCenterY);
-
-    float overlapX = (a.width / 2 + b.width / 2) - abs(dx);
-    float overlapY = (a.height / 2 + b.height / 2) - abs(dy);
-
-    penetrationX = overlapX;
-    penetrationY = overlapY;
-
-    // 确定碰撞方向（选择重叠最小的轴）
-    if (overlapX < overlapY) {
-        // dx > 0 表示 other 在玩家右边，玩家撞到了 other 的左侧，即玩家的右侧碰撞
-        // dx < 0 表示 other 在玩家左边，玩家撞到了 other 的右侧，即玩家的左侧碰撞
-        return (dx > 0) ? CollisionDirection::RIGHT : CollisionDirection::LEFT;
-    } else {
-        // dy > 0 表示 other 在玩家上边，玩家撞到了 other 的底部，即玩家的顶部碰撞
-        // dy < 0 表示 other 在玩家下边，玩家撞到了 other 的顶部，即玩家的底部碰撞
-        return (dy > 0) ? CollisionDirection::TOP : CollisionDirection::BOTTOM;
-    }
-}
-
-void Player::collisionHandle(const Engine::Sprite *other) {
-    if (!other) return;
-
-    RRectangle collision_box = getBounds();
-    RRectangle other_collision_box = other->getBounds();
-
-    float penetrationX = 0, penetrationY = 0;
-    CollisionDirection dir = calculateCollisionResponse(collision_box, other_collision_box, penetrationX, penetrationY);
-
-    has_collision_ = true;
-
-
-    // 根据碰撞方向进行响应
-    switch (dir) {
-        case CollisionDirection::TOP: {
-            // 从上方碰撞 - 玩家踩到地面（砖块顶部）
-            getTransform()->translate(0, -penetrationY);
-            // 停止垂直速度
-            RVector2 vel = getPhysicsBodyComponent()->getVelocity();
-            getPhysicsBodyComponent()->setVelocity(RVector2{vel.x, 0});
-            stopJump();
-            is_grounded_ = true;
-            // ENGINE_LOG_DEBUG("TOP碰撞修正: {}, 玩家新位置Y: {}", -penetrationY, getTransform()->getPosition().y);
-            break;
-        }
-        case CollisionDirection::BOTTOM: {
-            // 从下方碰撞 - 玩家撞到砖块底部（头顶撞墙）
-            getTransform()->translate(0, penetrationY);
-            RVector2 vel = getPhysicsBodyComponent()->getVelocity();
-            getPhysicsBodyComponent()->setVelocity(RVector2{vel.x, 0});
-            // ENGINE_LOG_DEBUG("BOTTOM碰撞修正: {}", penetrationY);
-            break;
-        }
-        case CollisionDirection::LEFT: {
-            // 从左侧碰撞 - 玩家撞到砖块右侧
-            getTransform()->translate(penetrationX, 0);
-            RVector2 vel = getPhysicsBodyComponent()->getVelocity();
-            getPhysicsBodyComponent()->setVelocity(RVector2{0, vel.y});
-            // ENGINE_LOG_DEBUG("LEFT碰撞修正: {}", penetrationX);
-            break;
-        }
-        case CollisionDirection::RIGHT: {
-            // 从右侧碰撞 - 玩家撞到砖块左侧
-            getTransform()->translate(-penetrationX, 0);
-            RVector2 vel = getPhysicsBodyComponent()->getVelocity();
-            getPhysicsBodyComponent()->setVelocity(RVector2{0, vel.y});
-            // ENGINE_LOG_DEBUG("RIGHT碰撞修正: {}", -penetrationX);
-            break;
-        }
-        default:
-            break;
-    }
-}
-
 
 Player::Player(RVector2 pos, RVector2 size, RVector2 scale, float rotation, RColor color)
     : Sprite(pos, size, scale, rotation, color)
@@ -127,14 +28,20 @@ bool Player::init() {
     Sprite::init();
     //配置2d刚体
     auto physics_body = std::make_shared<Engine::Component2D::PhysicsBody2D>();
-    // physics_body->setMass(100000.f);
+    physics_body->setCollisionLayer(Engine::Component2D::CollisionLayers::PLAYER);
+    physics_body->setCollisionMask(Engine::Component2D::CollisionLayers::SCENE);
+    physics_body->setPosition(size_/-2.0);
+    physics_body->setBounds(RRectangle{0,0,size_.x,size_.y});
     physics_body->setIsStatic(false);
     physics_body->setVelocity(RVector2{0,0});
     if (addComponent(physics_body)) {
         physics_body_component_=getComponent<Engine::Component2D::PhysicsBody2D>();
+        Engine::System::EventBus::instance().subscribe<Engine::Component2D::PhysicCollisionEvent>([&](const Engine::Component2D::PhysicCollisionEvent& event) {
+            this->onCollision(event);
+        });
     }
     auto gravity_comp = std::make_shared<Engine::Component2D::GravityComponent>();
-    gravity_comp->setGravityScale(1.0f);
+    gravity_comp->setGravityScale(0.0f);
     if (addComponent(gravity_comp)) {
         gravity_component_=getComponent<Engine::Component2D::GravityComponent>();
     }
@@ -146,15 +53,33 @@ bool Player::init() {
 }
 
 void Player::update(float deltaTime) {
-    Sprite::update(deltaTime);
+    // 先处理输入（设置速度等），但这些设置会在组件更新时被覆盖
     keyControlHandle(deltaTime);
+
+    // 更新组件
+    Sprite::update(deltaTime);
+    
+    // 跳跃按住时间处理
+    if (is_jumping_ && is_jump_held_) {
+        jump_hold_timer_ += deltaTime;
+        if (jump_hold_timer_ >= MAX_JUMP_HOLD_TIME) {
+            stopJump();
+        }
+    }
+    if (is_jumping_ && is_grounded_) {
+        is_jumping_ = false;
+        switchAnimationState(PlayerAnimationStateType::IDLE);
+    }
+    
     animationStateMachine_->update(deltaTime);
+
+
 }
 
 void Player::render() {
-    // Sprite::render();
+    Sprite::render();
     //绘制玩家坐标为中心的矩形范围
-    DrawRectangleLinesEx(getBounds(), 1, YELLOW);
+    // DrawRectangleLinesEx(getBounds(), 1, YELLOW);
 
     //精灵图从角色左下角开始画保证贴合碰撞框底部
     RVector2 player_sprite_game_size{player_texture_rect_.width*2,player_texture_rect_.height*2};
@@ -194,10 +119,18 @@ void Player::keyControlHandle(float deltaTime) {
     if (IsKeyPressed(KEY_F)) {
         switchAnimationState(PlayerAnimationStateType::SHOOT);
     }
-    if (IsKeyDown(KEY_SPACE)) {
+    
+    // 跳跃：使用 IsKeyPressed 只在按下时触发一次
+    if (IsKeyPressed(KEY_SPACE)) {
         jump();
     }
-    float speed=10000;
+    
+    // 松开空格键时停止跳跃（实现"按住跳更高"）
+    if (IsKeyReleased(KEY_SPACE)) {
+        stopJump();
+    }
+    
+    float speed=1000;
     RVector2 move_input={0,0};
     if (IsKeyDown(KEY_A)) {
         setFlipX(true);
@@ -263,15 +196,36 @@ void Player::addMoveInput(RVector2 input) {
 
 void Player::jump() {
     if (!is_grounded_) return;
-    // getGravityComponent()->setEnabled(false);
-    getPhysicsBodyComponent()->applyForce(RVector2{0, -2000});
+    
+    // 设置跳跃状态
+    is_jumping_ = true;
+    is_jump_held_ = true;
+    jump_hold_timer_ = 0.0f;
     is_grounded_ = false;
+    
+    // 设置初始跳跃速度（直接设置速度比 applyForce 更精确）
+    RVector2 currentVel = getPhysicsBodyComponent()->getVelocity();
+    getPhysicsBodyComponent()->setVelocity(RVector2{currentVel.x, JUMP_VELOCITY});
+    // 开始跳跃时使用较轻的重力（按住键时）
+    getGravityComponent()->setGravityScale(JUMPING_GRAVITY_SCALE);
+    ENGINE_LOG_DEBUG("开始跳跃 ")
     switchAnimationState(PlayerAnimationStateType::JUMP);
 }
 
 void Player::stopJump() {
+    if (!is_jumping_) return;
+    is_jump_held_ = false;
 
-    // getGravityComponent()->setEnabled(true);
-    switchAnimationState(PlayerAnimationStateType::IDLE);
+    // 恢复正常重力
+    getGravityComponent()->setGravityScale(NORMAL_GRAVITY_SCALE);
+    ENGINE_LOG_DEBUG("停止跳跃 ")
+}
+
+void Player::onCollision(const Engine::Component2D::PhysicCollisionEvent &event) {
+    auto dir = event.dir;
+    if (dir == Engine::Util::CollisionDirection::BOTTOM) {
+        is_grounded_ = true;
+    }
+
 }
 

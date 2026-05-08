@@ -7,13 +7,13 @@
 
 namespace Engine::Component2D {
     GravityComponent::GravityComponent()
-        : targetBody(nullptr), gravityVector({0.0f, 980.0f}), gravityScale(1.0f), isEnabled_(true) {
+        : targetBody_(nullptr), gravityVector_({0.0f, 980.0f}), gravityScale_(1.0f), isEnabled_(true) {
     }
 
     bool GravityComponent::init() {
         Component::init();
-        targetBody = getGameObject()->getComponent<PhysicsBody2D>();
-        if (!targetBody) {
+        targetBody_ = getGameObject()->getComponent<PhysicsBody2D>();
+        if (!targetBody_) {
             ENGINE_LOG_ERROR("GravityComponent组件必须依赖于PhysicsBody2D组件 ")
             return false;
         }
@@ -22,17 +22,17 @@ namespace Engine::Component2D {
     }
 
     void GravityComponent::update(float deltaTime) {
-        if (!isEnabled_ || !targetBody) return;
+        if (!isEnabled_ || !targetBody_) return;
 
         // Calculate the gravitational force: F = m * g * scale
-        float mass = targetBody->getMass();
+        float mass = targetBody_->getMass();
         RVector2 gravityForce = {
-            gravityVector.x * mass * gravityScale,
-            gravityVector.y * mass * gravityScale
+            gravityVector_.x * mass * gravityScale_,
+            gravityVector_.y * mass * gravityScale_
         };
 
         // Apply the force to the target body
-        targetBody->applyForce(gravityForce);
+        targetBody_->applyForce(gravityForce);
 
     }
 
@@ -45,11 +45,11 @@ namespace Engine::Component2D {
     }
 
     void GravityComponent::setGravity(const RVector2& gravity) {
-        gravityVector = gravity;
+        gravityVector_ = gravity;
     }
 
     void GravityComponent::setGravityScale(float scale) {
-        gravityScale = scale;
+        gravityScale_ = scale;
     }
 
     void GravityComponent::setEnabled(bool enabled) {

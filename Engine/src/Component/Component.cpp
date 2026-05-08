@@ -17,3 +17,9 @@ void Engine::Component::render() {
 
 void Engine::Component::destroy() {
 }
+
+void Engine::Component::onAdd() {
+}
+
+void Engine::Component::onRemove() {
+}

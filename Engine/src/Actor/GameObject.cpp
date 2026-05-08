@@ -38,6 +38,7 @@ bool GameObject::init() {
 
 // ============ 更新 ============
 void GameObject::update(float deltaTime) {
+    if (!active_) return;
     updateComponents(deltaTime);
 }
 
@@ -99,6 +100,7 @@ bool GameObject::addComponent(std::string name, Ref<Engine::Component> component
     if (component_type_map_.find(name) != component_type_map_.end()) {
         component_type_map_[name]=std::vector<Ref<Component>>();
     }
+    components_[name]->onAdd();
     component_type_map_[components_[name]->getComponentTypeName().data()].push_back(components_[name]);
 #ifdef ENGINE_DEBUG
     ENGINE_LOG_DEBUG("{}({})添加{}({})组件成功", getTypeName(),name_, name, components_[name]->getComponentTypeName());
@@ -110,6 +112,7 @@ bool GameObject::addComponent(std::string name, Ref<Engine::Component> component
 void GameObject::removeComponent(const std::string &name) {
     if (components_.find(name) != components_.end()) {
         auto component = components_[name];
+        component->onRemove();
         component->setGameObject(nullptr);
         components_.erase(name);
         component_type_map_[component->getComponentTypeName().data()].erase(std::find(component_type_map_[component->getComponentTypeName().data()].begin(), component_type_map_[component->getComponentTypeName().data()].end(), component));

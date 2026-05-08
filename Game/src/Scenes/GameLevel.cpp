@@ -28,11 +28,11 @@ void GameLevel::update(double deltaTime) {
     // getGame()->getCamera2D().SetTarget({0,0});
 
     // ENGINE_LOG_DEBUG("GameLevel::update");
-    for (auto& obj : getGameObjects<SceneObject>()) {
-        if (player_->checkCollision(obj.get())) {
-            player_->collisionHandle(obj.get());
-        }
-    }
+    // for (auto& obj : getGameObjects<SceneObject>()) {
+    //     if (player_->checkCollision(obj.get())) {
+    //         player_->collisionHandle(obj.get());
+    //     }
+    // }
 
     RCamera2D& camera = getGame()->getCamera2D();
     RVector2 pos=player_->getPosition();
@@ -46,7 +46,10 @@ void GameLevel::update(double deltaTime) {
 
 void GameLevel::render() {
     //绘制地图
-    tilesetTexture_->Draw(RVector2{0,0},0, Res::SCALE, WHITE);
+    if (tilesetTexture_) {
+        tilesetTexture_->Draw(RVector2{0,0},0, Res::SCALE, WHITE);
+    }
+    
     SceneBase::render();
 
     getGame()->getCamera2D().BeginUIMode();

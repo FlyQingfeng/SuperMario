@@ -25,14 +25,14 @@ namespace Engine::Component2D {
         void setGravityScale(float scale);
         void setEnabled(bool enabled);
 
-        const RVector2& getGravity() const { return gravityVector; }
-        float getGravityScale() const { return gravityScale; }
+        RVector2 getGravity() const { return gravityVector_; }
+        float getGravityScale() const { return gravityScale_; }
         bool isEnabled() const { return isEnabled_; }
 
     private:
-        Ref<PhysicsBody2D> targetBody; // Reference to the body it affects
-        Vector2 gravityVector;
-        float gravityScale;
+        Ref<PhysicsBody2D> targetBody_; // Reference to the body it affects
+        Vector2 gravityVector_;
+        float gravityScale_;
         bool isEnabled_;
     };
 

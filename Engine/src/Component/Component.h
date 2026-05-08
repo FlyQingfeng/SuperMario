@@ -39,10 +39,14 @@ namespace Engine {
         virtual void render();
         virtual void destroy();
 
-        bool isActive() const { return is_active_; }
+        [[nodiscard]] bool isActive() const { return is_active_; }
         void setActive(bool active) { is_active_ = active; }
 
-        bool isInit() const { return is_init_; }
+        [[nodiscard]] bool isInit() const { return is_init_; }
+
+        virtual void onAdd();
+        virtual void onRemove();
+
     private:
         bool is_init_=false;
         Engine::GameObject* game_object_= nullptr;
