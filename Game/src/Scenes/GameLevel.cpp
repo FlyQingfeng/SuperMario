@@ -84,7 +84,7 @@ void GameLevel::loadGameObjectForJson() {
 
     //加载玩家
     player_ = createGameObject<Player>("player");
-    player_->setPosition(1040, 100);
+    player_->setPosition(1040, 400);
 
 }
 

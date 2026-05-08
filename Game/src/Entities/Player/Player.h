@@ -130,7 +130,7 @@ private:
     bool is_jumping_ = false;
     bool is_jump_held_ = false;
     float jump_hold_timer_ = 0.0f;
-    const float MAX_JUMP_HOLD_TIME = 0.3f;      // 最大跳跃按住时间（增加到0.3秒）
+    const float MAX_JUMP_HOLD_TIME = 0.6f;      // 最大跳跃按住时间（增加到0.3秒）
     const float JUMP_VELOCITY = -520.0f;        // 初始跳跃速度（稍微减小）
     const float NORMAL_GRAVITY_SCALE = 1.2f;    // 正常重力缩放（增加）
     const float JUMPING_GRAVITY_SCALE = 0.3f;   // 跳跃时按住键的重力缩放（减小，更轻）

@@ -29,9 +29,9 @@ namespace Engine::Component2D {
         netAcceleration.x += totalForce_.x / mass_;
         netAcceleration.y += totalForce_.y / mass_;
 
-        // 施加摩擦
+        // 施加摩擦（只影响水平方向，不影响垂直方向）
         if (friction_ > 0.0f) {
-            auto frictionForce = -velocity_ * friction_;
+            auto frictionForce = RVector2{-velocity_.x * friction_, 0.0f};
             netAcceleration += frictionForce / mass_;
         }
 
@@ -159,7 +159,10 @@ namespace Engine::Component2D {
                 // 玩家底部碰撞 - 踩到地面（砖块顶部）
                 getTransformComponent()->translate(0, -penetrationY);
                 RVector2 vel = getVelocity();
-                setVelocity(RVector2{vel.x, 0});
+                // 如果玩家正在向上跳跃（y速度为负），不重置垂直速度
+                if (vel.y >= 0) {
+                    setVelocity(RVector2{vel.x, 0});
+                }
                 break;
             }
             case Engine::Util::CollisionDirection::LEFT: {

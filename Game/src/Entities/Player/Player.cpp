@@ -26,6 +26,10 @@ Player::Player()
 
 bool Player::init() {
     Sprite::init();
+    
+    // 初始时玩家在地面上
+    is_grounded_ = true;
+    
     //配置2d刚体
     auto physics_body = std::make_shared<Engine::Component2D::PhysicsBody2D>();
     physics_body->setCollisionLayer(Engine::Component2D::CollisionLayers::PLAYER);
@@ -41,7 +45,7 @@ bool Player::init() {
         });
     }
     auto gravity_comp = std::make_shared<Engine::Component2D::GravityComponent>();
-    gravity_comp->setGravityScale(0.0f);
+    gravity_comp->setGravityScale(1.0f);
     if (addComponent(gravity_comp)) {
         gravity_component_=getComponent<Engine::Component2D::GravityComponent>();
     }
@@ -65,11 +69,13 @@ void Player::update(float deltaTime) {
         if (jump_hold_timer_ >= MAX_JUMP_HOLD_TIME) {
             stopJump();
         }
+    }else {
+        if (is_jumping_ && is_grounded_) {
+            is_jumping_ = false;
+            switchAnimationState(PlayerAnimationStateType::IDLE);
+        }
     }
-    if (is_jumping_ && is_grounded_) {
-        is_jumping_ = false;
-        switchAnimationState(PlayerAnimationStateType::IDLE);
-    }
+
     
     animationStateMachine_->update(deltaTime);
 
@@ -208,7 +214,6 @@ void Player::jump() {
     getPhysicsBodyComponent()->setVelocity(RVector2{currentVel.x, JUMP_VELOCITY});
     // 开始跳跃时使用较轻的重力（按住键时）
     getGravityComponent()->setGravityScale(JUMPING_GRAVITY_SCALE);
-    ENGINE_LOG_DEBUG("开始跳跃 ")
     switchAnimationState(PlayerAnimationStateType::JUMP);
 }
 
@@ -218,7 +223,6 @@ void Player::stopJump() {
 
     // 恢复正常重力
     getGravityComponent()->setGravityScale(NORMAL_GRAVITY_SCALE);
-    ENGINE_LOG_DEBUG("停止跳跃 ")
 }
 
 void Player::onCollision(const Engine::Component2D::PhysicCollisionEvent &event) {
