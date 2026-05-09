@@ -1,7 +1,3 @@
-//
-// Created by Administrator on 2026/2/19.
-//
-
 #include "GameLevel.h"
 
 #include "Entities/Player/Player.h"
@@ -9,8 +5,9 @@
 #include "res.h"
 #include "Entities/SceneObject.h"
 
-GameLevel::GameLevel(Engine::GameBase *gameBase, Engine::Json::JsonObject json) : SceneBase(gameBase) {
-    level_json_ = json;
+GameLevel::GameLevel(Engine::GameBase2D* gameBase, Engine::Json::JsonObject json)
+    : SceneBase2D(gameBase),
+      level_json_(json) {
 }
 
 bool GameLevel::init() {
@@ -24,48 +21,34 @@ bool GameLevel::init() {
 }
 
 void GameLevel::update(double deltaTime) {
-    SceneBase::update(deltaTime);
-    // getGame()->getCamera2D().SetTarget({0,0});
+    SceneBase2D::update(deltaTime);
 
-    // ENGINE_LOG_DEBUG("GameLevel::update");
-    // for (auto& obj : getGameObjects<SceneObject>()) {
-    //     if (player_->checkCollision(obj.get())) {
-    //         player_->collisionHandle(obj.get());
-    //     }
-    // }
-
-    RCamera2D& camera = getGame()->getCamera2D();
-    RVector2 pos=player_->getPosition();
-    if (pos.x < raylib::Window::GetWidth()/2.0f) {
-        camera.SetTarget({raylib::Window::GetWidth()/2.0f,raylib::Window::GetHeight()/2.0f});
-    }else {
-        camera.SetTarget({pos.x,raylib::Window::GetHeight()/2.0f});
+    RCamera2D& camera = getGame2D()->getCamera2D();
+    RVector2 pos = player_->getPosition();
+    if (pos.x < raylib::Window::GetWidth() / 2.0f) {
+        camera.SetTarget({raylib::Window::GetWidth() / 2.0f, raylib::Window::GetHeight() / 2.0f});
+    } else {
+        camera.SetTarget({pos.x, raylib::Window::GetHeight() / 2.0f});
     }
-
 }
 
 void GameLevel::render() {
-    //绘制地图
     if (tilesetTexture_) {
-        tilesetTexture_->Draw(RVector2{0,0},0, Res::SCALE, WHITE);
+        tilesetTexture_->Draw(RVector2{0, 0}, 0, Res::SCALE, WHITE);
     }
-    
-    SceneBase::render();
 
-    getGame()->getCamera2D().BeginUIMode();
-    raylib::DrawText(std::format("camera pos:({},{})", getGame()->getCamera2D().GetTarget().x,getGame()->getCamera2D().GetTarget().y),10,100, 20, BLACK);
-    getGame()->getCamera2D().EndUIMode();
+    SceneBase2D::render();
 }
 
 void GameLevel::destroy() {
-    SceneBase::destroy();
+    SceneBase2D::destroy();
 }
 
 GameLevel::~GameLevel() {
 }
 
-Game::SuperMarioGame * GameLevel::getGame() {
-    return dynamic_cast<Game::SuperMarioGame*>(SceneBase::getGame());
+Game::SuperMarioGame* GameLevel::getGame() {
+    return static_cast<Game::SuperMarioGame*>(gameBase_);
 }
 
 void GameLevel::loadGameObjectForJson() {
@@ -81,11 +64,7 @@ void GameLevel::loadGameObjectForJson() {
     loadGameObjectsForJson<SceneObject>("step",level_json_);
     // loadGameObjectsForJson<SceneObject>("checkpoint",level_json_);
 
-
     //加载玩家
     player_ = createGameObject<Player>("player");
     player_->setPosition(1040, 400);
-
 }
-
-

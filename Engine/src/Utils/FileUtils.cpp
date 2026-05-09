@@ -31,13 +31,13 @@ std::uintmax_t FileUtils::GetSize(const std::string& path) {
 
 std::string FileUtils::ReadAllText(const std::string& path) {
     if (!Exists(path)) {
-        ENGINE_LOG_ERROR("文件不存在：%s", path.c_str());
+        ENGINE_LOG_ERROR("文件不存在：{}", path.c_str());
         return std::string();
     }
     
     std::ifstream file = OpenRead(path);
     if (!file.is_open()) {
-        ENGINE_LOG_ERROR("无法打开文件：%s", path.c_str());
+        ENGINE_LOG_ERROR("无法打开文件：{}", path.c_str());
         return std::string();
     }
     
@@ -48,7 +48,7 @@ std::string FileUtils::ReadAllText(const std::string& path) {
     
     file.close();
     
-    ENGINE_LOG_DEBUG("读取文件：%s (%zu 字节)", path.c_str(), result.size());
+    ENGINE_LOG_DEBUG("读取文件：{} ({} 字节)", path.c_str(), result.size());
     return result;
 }
 
@@ -56,13 +56,13 @@ std::vector<std::string> FileUtils::ReadAllLines(const std::string& path) {
     std::vector<std::string> lines;
     
     if (!Exists(path)) {
-        ENGINE_LOG_ERROR("文件不存在：%s", path.c_str());
+        ENGINE_LOG_ERROR("文件不存在：{}", path.c_str());
         return lines;
     }
     
     std::ifstream file = OpenRead(path);
     if (!file.is_open()) {
-        ENGINE_LOG_ERROR("无法打开文件：%s", path.c_str());
+        ENGINE_LOG_ERROR("无法打开文件：{}", path.c_str());
         return lines;
     }
     
@@ -72,7 +72,7 @@ std::vector<std::string> FileUtils::ReadAllLines(const std::string& path) {
     }
     
     file.close();
-    ENGINE_LOG_DEBUG("读取文件行数：%zu", lines.size());
+    ENGINE_LOG_DEBUG("读取文件行数：{}", lines.size());
     return lines;
 }
 
@@ -112,17 +112,17 @@ bool FileUtils::AppendText(const std::string& path, const std::string& content) 
 Engine::Json::JsonValue FileUtils::LoadJSON(const std::string &path) {
     std::string content = ReadAllText(path);
     if (content.empty()) {
-        ENGINE_LOG_ERROR("JSON 文件为空或读取失败： %s", path.c_str());
+        ENGINE_LOG_ERROR("JSON 文件为空或读取失败： {}", path.c_str());
         return Json::JsonValue();
     }
     
     Json::JsonValue root = Json::JsonParser::parse(content);
     if (root.isNull()) {
-        ENGINE_LOG_ERROR("JSON 解析失败： %s", path.c_str());
+        ENGINE_LOG_ERROR("JSON 解析失败： {}", path.c_str());
         return Json::JsonValue();
     }
     
-    ENGINE_LOG_DEBUG("JSON 加载成功： %s \n %s", root.toString().c_str(),content.c_str());
+    ENGINE_LOG_DEBUG("JSON 加载成功： {} \n {}", root.toString().c_str(),content.c_str());
     return root;
 }
 

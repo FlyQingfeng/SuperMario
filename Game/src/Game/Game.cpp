@@ -1,15 +1,10 @@
-//
-// Created by Administrator on 2026/2/19.
-//
-
 #include "Game.h"
 
-#include <iostream>
-
 #include "Scenes/GameLevel.h"
+#include "Scenes/MainUIScene.h"
 
 namespace Game {
-    SuperMarioGame & SuperMarioGame::instance() {
+    SuperMarioGame& SuperMarioGame::instance() {
         static SuperMarioGame instance;
         return instance;
     }
@@ -17,69 +12,68 @@ namespace Game {
     SuperMarioGame::SuperMarioGame() {
     }
 
-    SuperMarioGame::~SuperMarioGame() {}
+    SuperMarioGame::~SuperMarioGame() {
+    }
 
     bool SuperMarioGame::initialize() {
-        GameBase::initialize();
-        camera2d_=RCamera2D(raylib::Window::GetSize()/2, raylib::Window::GetSize()/2, 0,1);
+        GameBase2D::initialize();
+        std::string level_name = "start";
+        auto level =  loadLevel(level_name);
+        if (!level) {
+            ENGINE_LOG_ERROR("加载关卡失败:{}", level_name);
+            return false;
+        }
+        setCurrentScene(level);
         return true;
     }
 
     void SuperMarioGame::update(float deltaTime) {
-        GameBase::update(deltaTime);
-        // 更新音乐
+        GameBase2D::update(deltaTime);
         Engine::AudioManager::Instance().UpdateMusic();
     }
 
-
-
     void SuperMarioGame::render() {
-        camera2d_.BeginMode();
-        GameBase::render();
-        camera2d_.EndMode();
-        renderUi();
-    }
-
-    void SuperMarioGame::renderUi() {
-        GameBase::renderUi();
+        GameBase2D::render();
     }
 
     void SuperMarioGame::shutdown() {
-        GameBase::shutdown();
+        GameBase2D::shutdown();
         Engine::AudioManager::Instance().Shutdown();
     }
 
-    RCamera2D & SuperMarioGame::getCamera2D() {
-        return camera2d_;
-    }
-
     void SuperMarioGame::loadAssets() {
-        GameBase::loadAssets();
+        GameBase2D::loadAssets();
 
-        for (auto path: Engine::FileUtils::GetAllFiles(GAME_RESOURCES_PATH  "/graphics")) {
+        for (auto path : Engine::FileUtils::GetAllFiles(GAME_RESOURCES_PATH "/graphics")) {
             std::string name = path.stem().string() + ".png";
-            // ENGINE_LOG_DEBUG("文件名称:{}", name);
-            auto texture = Engine::AssetManager::instance().loadTexture(name,GAME_RESOURCES_PATH  "/graphics");
+            ENGINE_LOG_DEBUG("加载图片资源:{}", name)
+            auto texture = Engine::AssetManager::instance().loadTexture(name,GAME_RESOURCES_PATH "/graphics");
+            if (texture == nullptr) {
+                ENGINE_LOG_ERROR("加载图片资源失败:{}", name)
+            }
             textures_.push_back(texture);
         }
-
-
-        // Engine::AssetManager::instance().loadTexture("mario_bros.png","/graphics");
-
-        currenScenes_=loadLevel("level_1");
     }
 
-    Ref<Engine::SceneBase> SuperMarioGame::loadLevel(const std::string &name) {
-        std::string levelPath = std::string(GAME_ASSETS_PATH) + "/data/maps/" + name + ".json";
-        ENGINE_LOG_DEBUG("关卡路径: {}",levelPath.c_str());
-        if (Engine::FileUtils::Exists(levelPath)) {
-            Engine::Json::JsonValue level_json = Engine::FileUtils::LoadJSON(levelPath);
-            Ref<GameLevel> level = std::make_shared<GameLevel>(this,level_json.toObject());
-            level ->init();
-            return level;
-        }else {
-            ENGINE_LOG_ERROR("关卡未找到:{}", levelPath.c_str());
+    Ref<Engine::SceneBase> SuperMarioGame::loadLevel(const std::string& name) {
+        if (name == "start") {
+            auto scene = std::make_shared<MainUIScene>(this);
+            if (scene->init()) {
+                return scene;
+            }
+        }else{
+            std::string levelPath = std::string(GAME_ASSETS_PATH) + "/data/maps/" + name + ".json";
+            ENGINE_LOG_DEBUG("关卡路径: {}",levelPath.c_str());
+            if (Engine::FileUtils::Exists(levelPath)) {
+                Engine::Json::JsonValue level_json = Engine::FileUtils::LoadJSON(levelPath);
+                Ref<GameLevel> level = std::make_shared<GameLevel>(this,level_json.toObject());
+                level ->init();
+                return level;
+            }else {
+                ENGINE_LOG_ERROR("关卡未找到:{}", levelPath.c_str());
+            }
         }
         return nullptr;
     }
+
 } // namespace Game

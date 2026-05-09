@@ -51,6 +51,7 @@ Engine::SceneBase::SceneBase(Engine::GameBase *gameBase) {
 
 bool Engine::SceneBase::init() {
     if (!gameBase_) return false;
+    isInit_ = true;
     return true;
 }
 
@@ -77,6 +78,10 @@ void Engine::SceneBase::destroy() {
 }
 
 Engine::SceneBase::~SceneBase() {
+}
+
+bool Engine::SceneBase::isInit() const {
+    return isInit_;
 }
 
 int Engine::SceneBase::getGameObjectNum() {

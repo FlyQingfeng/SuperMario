@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "DefType.h"
-#include "../../libs/raylib-cpp/include/raylib-cpp.hpp"
+#include "raylib-cpp.hpp"
 #include "Actor/ClassFactory.h"
 // #include "Graphics/Camera.h"
 
@@ -50,7 +50,7 @@ namespace Engine {
         bool destroyGameObject(const std::string& name);
         bool destroyGameObject(Ref<GameObject> obj);
 
-        SceneBase(Engine::GameBase *gameBase);
+        explicit SceneBase(Engine::GameBase *gameBase);
 
         virtual bool init();
         virtual void update(double deltaTime);
@@ -58,6 +58,7 @@ namespace Engine {
         virtual void destroy();
         virtual ~SceneBase();
 
+        virtual bool isInit() const;
 
         int getGameObjectNum();
         int getGameObjectNum(const std::string& type_name);
@@ -83,6 +84,8 @@ namespace Engine {
 
         virtual Engine::GameBase* getGame();
     protected:
+        bool isInit_=false;
+
         std::unordered_map<std::string,std::vector<Ref<Engine::GameObject>>> gameObjectTypeMap_;
         std::unordered_map<std::string,Ref<Engine::GameObject>> gameObjects_;
 

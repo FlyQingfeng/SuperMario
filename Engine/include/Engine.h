@@ -1,21 +1,16 @@
-//
-// Created by Administrator on 2026/2/19.
-//
-
-#ifndef SUPERMARIO_ENGINE_H
-#define SUPERMARIO_ENGINE_H
-
+#pragma once
 
 // ============ 核心模块 ============
 #include "Audio/AudioManager.h"
 #include "Utils/FileUtils.h"
 #include  "Scene/SceneBase.h"
+#include  "Scene/SceneBase2D.h"
+#include  "Scene/SceneBase3D.h"
 
 #include "Logger.h"
 
 // ============ 引擎版本 ============
 #define ENGINE_VERSION "1.0.0"
-
 
 // ============ 引擎初始化 ============
 namespace Engine {
@@ -25,14 +20,14 @@ namespace Engine {
         std::string title;
     };
     struct EngineInfo {
-        std::string version=ENGINE_VERSION;
+        std::string version = ENGINE_VERSION;
         WindowInfo window;
     };
 
     class GameEngine {
     public:
         static GameEngine& getEngine();
-        ~GameEngine()= default;
+        ~GameEngine() = default;
 
         static bool initialize(const char* title, int width, int height);
         static void shutdown();
@@ -45,48 +40,24 @@ namespace Engine {
         static int getScreenHeight();
     };
 
-
-    // 初始化引擎
     bool initialize(const char* title, int width, int height);
-
-    // 关闭引擎
     void shutdown();
-
-    // 是否应该关闭
     bool shouldClose();
-
-    // 每帧调用
     void update();
-
-    // 开始绘制
     void beginDraw();
-
-    // 结束绘制
     void endDraw();
-
-    // 设置目标帧率
     void setTargetFPS(int fps);
-
-    // 获取 deltaTime
     float getDeltaTime();
-
-    // 获取屏幕宽度
     int getScreenWidth();
-
-    // 获取屏幕高度
     int getScreenHeight();
-
 }
 
 // ============ 便捷导入 ============
-// 音频
 using Engine::AudioManager;
-
-// 工具
 using Engine::FileUtils;
-
-// 场景
 using Engine::SceneBase;
+using Engine::SceneBase2D;
+using Engine::SceneBase3D;
 
 using namespace Engine::Json;
 
@@ -96,20 +67,23 @@ using namespace Engine::Json;
 #include "DefType.h"
 
 #include "GameBase.h"
+#include "../src/GameBase2D.h"
+#include "../src/GameBase3D.h"
 
 using Engine::GameBase;
+using Engine::GameBase2D;
+using Engine::GameBase3D;
 
 #include "Utils/AssetManager/AssetManager.h"
 #include "Utils/AssetManager/AssetRegistry.h"
 
-//状态机
+// 状态机
 #include "System/StateMachine/StateMachineBase.h"
 #include "System/StateMachine/SpriteState.h"
 
 #include "System/Animation/SpriteAnimation.h"
 
-
-//actor类型
+// Actor类型
 #include "Actor/GameObject.h"
 #include "Actor/Actor.h"
 #include "Actor/Sprite.h"
@@ -118,4 +92,9 @@ using Engine::GameBase;
 
 #include "System/Physic/PhysicManager2D.h"
 
-#endif //SUPERMARIO_ENGINE_H
+// UI系统
+#include "../src/System/UI/UIWidget.h"
+#include "../src/System/UI/UILayout.h"
+#include "../src/System/UI/UIBaseControls.h"
+#include "../src/System/UI/UIInputControls.h"
+#include "../src/System/UI/UIManager.h"

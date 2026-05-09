@@ -1,13 +1,7 @@
-//
-// Created by Administrator on 2026/2/21.
-//
-
 #include "GameBase.h"
-#include "../libs/raylib-cpp/include/raylib-cpp.hpp"
 #include "Scene/SceneBase.h"
-#include "Utils/AssetManager/AssetManager.h"
 
-Engine::GameBase & Engine::GameBase::instance() {
+Engine::GameBase& Engine::GameBase::instance() {
     static GameBase instance;
     return instance;
 }
@@ -30,7 +24,6 @@ void Engine::GameBase::update(float deltaTime) {
 }
 
 void Engine::GameBase::render() {
-    ClearBackground(SKYBLUE);
     if (currenScenes_) {
         currenScenes_->render();
     }
@@ -42,13 +35,28 @@ void Engine::GameBase::renderUi() {
 void Engine::GameBase::shutdown() {
     if (currenScenes_) {
         currenScenes_->destroy();
+        currenScenes_ = nullptr;
     }
 }
-
 
 void Engine::GameBase::loadAssets() {
 }
 
-Ref<Engine::SceneBase> Engine::GameBase::loadLevel(const std::string &name) {
+Ref<Engine::SceneBase> Engine::GameBase::loadLevel(const std::string& name) {
     return nullptr;
+}
+
+void Engine::GameBase::setCurrentScene(Ref<SceneBase> scene) {
+    if (!scene) {
+        ENGINE_LOG_ERROR("scene 为空,设置失败")
+        return;
+    }
+    currenScenes_ = scene;
+    if (!currenScenes_->isInit()) {
+        currenScenes_->init();
+    }
+}
+
+Ref<Engine::SceneBase> Engine::GameBase::getCurrentScene() const {
+    return currenScenes_;
 }

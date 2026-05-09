@@ -1,13 +1,7 @@
-//
-// Created by Administrator on 2026/2/19.
-//
-
-#ifndef SUPERMARIOPROJECT_LEVEL1_H
-#define SUPERMARIOPROJECT_LEVEL1_H
+#pragma once
 
 #include "Engine.h"
 #include "Game/Game.h"
-
 
 class Player;
 
@@ -15,24 +9,21 @@ namespace Game {
     class SuperMarioGame;
 }
 
-class GameLevel : public Engine::SceneBase{
+class GameLevel : public Engine::SceneBase2D {
 public:
-    GameLevel(Engine::GameBase *gameBase,Engine::Json::JsonObject json);
+    GameLevel(Engine::GameBase2D* gameBase, Engine::Json::JsonObject json);
 
     bool init() override;
-
     void update(double deltaTime) override;
-
     void render() override;
-
     void destroy() override;
-
     ~GameLevel() override;
 
-    Game::SuperMarioGame * getGame() override;
+    Game::SuperMarioGame* getGame() override;
 
 protected:
     void loadGameObjectForJson();
+
 
     template<class T>
     void loadGameObjectsForJson(std::string type_name, Engine::Json::JsonObject json) {
@@ -52,13 +43,9 @@ protected:
             obj->setSize(size.x, size.y);
         }
     }
+
 private:
-    //背景 图
-    Ref<const RTexture> tilesetTexture_;
     Engine::Json::JsonObject level_json_;
-
     Ref<Player> player_;
+    Ref<const RTexture> tilesetTexture_;
 };
-
-
-#endif //SUPERMARIOPROJECT_LEVEL1_H
