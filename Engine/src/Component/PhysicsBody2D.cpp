@@ -145,6 +145,8 @@ namespace Engine::Component2D {
         Engine::Util::CollisionDirection dir = Engine::Util::calculateCollisionResponse(
             collision_box, other_collision_box, penetrationX, penetrationY);
 
+        //碰撞前速度
+        RVector2 before_vel = getVelocity();
 
         // 根据碰撞方向进行响应
         switch (dir) {
@@ -182,10 +184,15 @@ namespace Engine::Component2D {
             default:
                 break;
         }
-        PhysicCollisionEvent event{this,other,penetrationX,penetrationY, dir};
+        PhysicCollisionEvent event{this,other,penetrationX,penetrationY, dir,before_vel};
         Engine::System::EventBus::instance().broadcast(event);
         // ENGINE_LOG_DEBUG("广播碰撞事件")
         return dir;
+    }
+
+    void PhysicsBody2D::onCollisionStateUpdated(bool isColliding) {
+        PhysicCollisionUpdatedEvent event{isColliding};
+        Engine::System::EventBus::instance().broadcast(event);
     }
 
     void PhysicsBody2D::onAdd() {
@@ -196,6 +203,11 @@ namespace Engine::Component2D {
     void PhysicsBody2D::onRemove() {
         SceneComponent2D::onRemove();
         Engine::System::PhysicManager2D::getInstance().removePhysicsBody(this);
+    }
+
+    void PhysicsBody2D::setCollision(bool isColliding) {
+        isColliding_ = isColliding;
+        onCollisionStateUpdated(isColliding);
     }
 
     void PhysicsBody2D::setBounds(RRectangle rect) {

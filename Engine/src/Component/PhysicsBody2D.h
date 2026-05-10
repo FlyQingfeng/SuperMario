@@ -10,26 +10,41 @@
 #include "Utils/Util.h"
 
 
+namespace Engine::System {
+    class PhysicManager2D;
+}
+
 namespace Engine::Component2D {
     class PhysicsBody2D;
     class TransformComponent2D;
 
+    // 碰撞事件
     class PhysicCollisionEvent : public System::Event {
         public:
             const PhysicsBody2D* body{};
             const PhysicsBody2D *other{};
             float penetrationX{};
             float penetrationY{};
+            RVector2 before_collision_vec{0,0}; //碰撞前速度向量
             Engine::Util::CollisionDirection dir=Engine::Util::CollisionDirection::NONE;
 
             PhysicCollisionEvent() = default;
 
-            PhysicCollisionEvent(const PhysicsBody2D * physics_body_2d, const PhysicsBody2D * other, float penetration_x, float penetration_y, Util::CollisionDirection dir)
-                : body(physics_body_2d), other(other), penetrationX(penetration_x), penetrationY(penetration_y), dir(dir)
+            PhysicCollisionEvent(const PhysicsBody2D * physics_body_2d, const PhysicsBody2D * other, float penetration_x, float penetration_y, Util::CollisionDirection dir, const RVector2& before_collision_vec)
+                : body(physics_body_2d), other(other), penetrationX(penetration_x), penetrationY(penetration_y), dir(dir), before_collision_vec(before_collision_vec)
             {
 
             }
     };
+    class PhysicCollisionUpdatedEvent : public System::Event {
+        public:
+            bool new_state = false;
+            PhysicCollisionUpdatedEvent(bool new_state): new_state(new_state)
+            {
+
+            }
+    };
+
 
     // 碰撞层类型（位掩码，支持最多32层）
     using CollisionLayer = uint32_t;
@@ -87,11 +102,17 @@ namespace Engine::Component2D {
         bool checkCollision(const PhysicsBody2D* other) const;
         Engine::Util::CollisionDirection collisionHandle(const PhysicsBody2D *other,float &penetrationX, float &penetrationY);
 
+        virtual void onCollisionStateUpdated(bool isColliding);
+        bool hasCollision() const { return isColliding_; }
+
         void onAdd() override;
 
         void onRemove() override;
-
+        friend class Engine::System::PhysicManager2D;
     private:
+        bool isColliding_{false};
+        void setCollision(bool isColliding);
+
         RRectangle rect_;
         RVector2 velocity_;
         RVector2 acceleration_;

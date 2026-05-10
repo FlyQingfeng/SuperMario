@@ -63,22 +63,26 @@ void Player::update(float deltaTime) {
     // 更新组件
     Sprite::update(deltaTime);
     
-    // 跳跃按住时间处理
+    // 按住跳跃延长上升
     if (is_jumping_ && is_jump_held_) {
         jump_hold_timer_ += deltaTime;
+        ENGINE_LOG_DEBUG("jump_hold_timer_={}",jump_hold_timer_)
         if (jump_hold_timer_ >= MAX_JUMP_HOLD_TIME) {
             stopJump();
-        }
-    }else {
-        if (is_jumping_ && is_grounded_) {
-            is_jumping_ = false;
-            switchAnimationState(PlayerAnimationStateType::IDLE);
+            is_jump_held_ = false;
+            jump_hold_timer_ = 0;
+            // ENGINE_LOG_DEBUG("stopJump")
         }
     }
 
+    // 落地重置状态
+    if (is_grounded_) {
+
+        is_jumping_ = false;
+        is_jump_held_ = false;
+    }
     
     animationStateMachine_->update(deltaTime);
-
 
 }
 
@@ -100,6 +104,7 @@ void Player::render() {
     float vy = getPhysicsBodyComponent()->getVelocity().y;
     raylib::DrawText(std::format("speed:({},{})",vx,vy),10,30,20,WHITE);
     raylib::DrawText(std::format("state:{}",(int)animationStateMachine_->getCurrentStateType()),10,50,20,WHITE);
+
     Game::SuperMarioGame::instance().getCamera2D().EndUIMode();
 }
 
@@ -128,11 +133,13 @@ void Player::keyControlHandle(float deltaTime) {
     
     // 跳跃：使用 IsKeyPressed 只在按下时触发一次
     if (IsKeyPressed(KEY_SPACE)) {
+        is_jump_held_ = true;
         jump();
     }
     
     // 松开空格键时停止跳跃（实现"按住跳更高"）
     if (IsKeyReleased(KEY_SPACE)) {
+        is_jump_held_ = false;
         stopJump();
     }
     
@@ -202,10 +209,11 @@ void Player::addMoveInput(RVector2 input) {
 
 void Player::jump() {
     if (!is_grounded_) return;
-    
+
+    ENGINE_LOG_DEBUG("跳跃")
+
     // 设置跳跃状态
     is_jumping_ = true;
-    is_jump_held_ = true;
     jump_hold_timer_ = 0.0f;
     is_grounded_ = false;
     
@@ -218,18 +226,32 @@ void Player::jump() {
 }
 
 void Player::stopJump() {
-    if (!is_jumping_) return;
-    is_jump_held_ = false;
-
-    // 恢复正常重力
+    // 只加强重力
     getGravityComponent()->setGravityScale(NORMAL_GRAVITY_SCALE);
+
+    ENGINE_LOG_DEBUG("停止跳跃")
+    // 松开按键时，把向上速度削弱一点，手感更脆
+    auto vel = getPhysicsBodyComponent()->getVelocity();
+    if (vel.y > 0) {
+        vel.y *= 0.3f;
+        getPhysicsBodyComponent()->setVelocity(vel);
+    }
+}
+
+void Player::onFallGrounded() {
+    switchAnimationState(PlayerAnimationStateType::IDLE);
+    ENGINE_LOG_DEBUG("落地");
 }
 
 void Player::onCollision(const Engine::Component2D::PhysicCollisionEvent &event) {
     auto dir = event.dir;
+    auto before_vel = event.before_collision_vec;
     if (dir == Engine::Util::CollisionDirection::BOTTOM) {
+        if (before_vel.y > 0.5f && !is_grounded_) {
+            onFallGrounded();
+        }
         is_grounded_ = true;
     }
-
+    // ENGINE_LOG_DEBUG("速度:{}",before_vel.y)
 }
 

@@ -11,13 +11,16 @@ Engine::System::PhysicManager2D & Engine::System::PhysicManager2D::getInstance()
 
 void Engine::System::PhysicManager2D::update(float deltaTime) {
     for (auto physicsBody : physicsBodies) {
+        bool isColliding = false;
         for ( auto otherPhysicsBody : physicsBodies) {
             if (physicsBody == otherPhysicsBody) continue;
             if (physicsBody->checkCollision(otherPhysicsBody)) {
                 float penetrationX=0, penetrationY=0;
                 physicsBody->collisionHandle(otherPhysicsBody, penetrationX, penetrationY);
+                isColliding = true;
             }
         }
+        physicsBody->setCollision(isColliding);
     }
 }
 

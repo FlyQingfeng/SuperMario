@@ -11,6 +11,11 @@
         "vector": "cpp",
         "xhash": "cpp",
         "xtree": "cpp",
-        "xlocinfo": "cpp"
+        "xlocinfo": "cpp",
+        "memory": "cpp",
+        "format": "cpp",
+        "sstream": "cpp",
+        "xlocnum": "cpp",
+        "xmemory": "cpp"
     }
 }

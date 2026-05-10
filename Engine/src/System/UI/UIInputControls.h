@@ -6,6 +6,7 @@
 namespace Engine::UI {
 
 class UIInputField : public UIWidget {
+    DECLARE_WIDGET_TYPE(UIInputField)
 public:
     UIInputField();
     UIInputField(const Vector2& position, const Vector2& size);
@@ -68,6 +69,7 @@ private:
 };
 
 class UICheckBox : public UIWidget {
+    DECLARE_WIDGET_TYPE(UICheckBox)
 public:
     UICheckBox();
     UICheckBox(const std::string& label, const Vector2& position);

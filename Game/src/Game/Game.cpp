@@ -17,6 +17,7 @@ namespace Game {
 
     bool SuperMarioGame::initialize() {
         GameBase2D::initialize();
+        // std::string level_name = "level_1";
         std::string level_name = "start";
         auto level =  loadLevel(level_name);
         if (!level) {

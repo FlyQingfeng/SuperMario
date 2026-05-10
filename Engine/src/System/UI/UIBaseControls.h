@@ -6,6 +6,7 @@
 namespace Engine::UI {
 
 class UIText : public UIWidget {
+    DECLARE_WIDGET_TYPE(UIText)
 public:
     UIText();
     UIText(const std::string& text, const Vector2& position);
@@ -30,6 +31,7 @@ private:
 };
 
 class UIImage : public UIWidget {
+    DECLARE_WIDGET_TYPE(UIImage)
 public:
     UIImage();
     UIImage(const std::string& texturePath, const Vector2& position);
@@ -63,6 +65,7 @@ private:
 
 
 class UIButton : public UIWidget {
+    DECLARE_WIDGET_TYPE(UIButton)
 public:
     using ClickCallback = std::function<void()>;
     

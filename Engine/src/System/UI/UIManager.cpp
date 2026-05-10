@@ -18,8 +18,21 @@ void UIManager::addWidget(std::shared_ptr<UIWidget> widget) {
         if (it != m_widgets.end()) {
             return;
         }
+        if (widget->getParent()) {
+            widget->getParent()->removeChild(widget);
+        }
+        int index = getUITypeCount(widget->Type.data());
+        if (index == 0) {
+            m_ui_type[widget->Type.data()]=++index;
+        }
+        m_ui_type[widget->Type.data()]++;
+        if (widget->getName().empty()) {
+            std::string name = std::string(widget->Type.data()) + "_" + std::to_string(index);
+            widget->setName(name);
+        }
+
         m_widgets.push_back(widget);
-        ENGINE_LOG_DEBUG("添加控件")
+        ENGINE_LOG_DEBUG("add widget")
     }
 }
 
@@ -51,7 +64,7 @@ void UIManager::render() {
             widget->render();
         }
     }
-    
+
     if (m_showDebugInfo) {
         drawDebugInfo();
     }
@@ -75,5 +88,12 @@ void UIManager::drawDebugInfo() {
 
 void UIManager::showDebugInfo(bool show) {
     m_showDebugInfo = show;
+}
+
+int UIManager::getUITypeCount(std::string type) {
+    if (m_ui_type.find(type) != m_ui_type.end()) {
+        return m_ui_type[type];
+    }
+    return 0;
 }
 } // namespace Engine::UI

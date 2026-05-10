@@ -1,6 +1,7 @@
 #include "UIWidget.h"
 
 #include "Logger.h"
+#include "UIManager.h"
 
 namespace Engine::UI {
 
@@ -69,30 +70,64 @@ void UIWidget::setEnabled(bool enabled) {
     m_enabled = enabled;
 }
 
-void UIWidget::setParent(std::shared_ptr<UIWidget> parent) {
+void UIWidget::setParent(const std::shared_ptr<UIWidget> &parent) {
     m_parent = parent;
 }
 
-void UIWidget::addChild(std::shared_ptr<UIWidget> child) {
+bool UIWidget::addChild(std::shared_ptr<UIWidget> child) {
     if (child) {
-        if (child == shared_from_this()) { //不能添加自己
+        if (child.get() == this) { //不能添加自己
             ENGINE_LOG_ERROR("不能添加自己控件为自己的子项")
-            return;
+            return  false;
         }
-        if (child->getParent() == shared_from_this()) { //已经是子项
+        if (child->getParent().get() == this) { //已经是子项
             ENGINE_LOG_ERROR("已经是子项")
-            return;
+            return false;
         }
         if (child->getParent()) { //移除子节点
             child->getParent()->removeChild(child);
         }
+
+        std::string name = child->getName();
+        //控件没有设置名字
+        auto& manager = Engine::UI::UIManager::getInstance();
+        if (name.empty()) {
+            int index = manager.getUITypeCount(child->Type.data());
+            if (index == 0) {
+                manager.m_ui_type[child->Type.data()] = 1;
+            }
+            name = std::string(child->Type.data()) + "_" + std::to_string(index);
+            manager.m_ui_type[child->Type.data()]++;
+            child->setName(name);
+        }
         child->setParent(shared_from_this());
+        m_children_map[name] = child;
+        ENGINE_LOG_DEBUG("向 {} 添加控件成功:{}",getName(), name)
         m_children.push_back(child);
+        return true;
     }
+    return false;
 }
 
-void UIWidget::removeChild(std::shared_ptr<UIWidget> child) {
-    auto it = std::find(m_children.begin(), m_children.end(), child);
+bool UIWidget::addChild(std::string name, std::shared_ptr<UIWidget> child) {
+    if (addChild(child)) {
+        m_children_map[name] = child;
+        return true;
+    }
+    return false;
+}
+
+std::shared_ptr<UIWidget> UIWidget::findChild(const std::string &name) {
+    auto it = m_children_map.find(name);
+    if (it != m_children_map.end()) {
+        return it->second.lock();
+    }
+    return nullptr;
+
+}
+
+void UIWidget::removeChild(const std::shared_ptr<UIWidget> &child) {
+    auto it = std::ranges::find(m_children, child);
     if (it != m_children.end()) {
         (*it)->setParent(nullptr);
         m_children.erase(it);
@@ -202,4 +237,11 @@ void UIWidget::updateAnchorPosition() {
     }
 }
 
+void UIWidget::setName(std::string name) {
+    m_name = name;
+}
+
+std::string UIWidget::getName() const {
+    return m_name;
+}
 } // namespace Engine::UI

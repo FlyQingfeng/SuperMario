@@ -22,9 +22,10 @@ int UILayout::getSpacing() const {
     return m_spacing;
 }
 
-void UILayout::addChild(std::shared_ptr<UIWidget> child) {
-    UIWidget::addChild(child);
+bool UILayout::addChild(std::shared_ptr<UIWidget> child) {
+    auto b = UIWidget::addChild(child);
     updateLayout();
+    return b;
 }
 
 UIVerticalLayout::UIVerticalLayout() : UILayout() {}

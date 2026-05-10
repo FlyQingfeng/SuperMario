@@ -5,6 +5,7 @@
 namespace Engine::UI {
 //布局控件
 class UILayout : public UIWidget {
+    DECLARE_WIDGET_TYPE(UILayout)
 public:
     UILayout();
     
@@ -15,7 +16,7 @@ public:
 
 
     virtual void updateLayout() = 0;
-    void addChild(std::shared_ptr<UIWidget> child) override;
+    bool addChild(std::shared_ptr<UIWidget> child) override;
 protected:
     int m_padding;
     int m_spacing;
@@ -23,6 +24,7 @@ protected:
 
 //垂直布局
 class UIVerticalLayout : public UILayout {
+    DECLARE_WIDGET_TYPE(UIVerticalLayout)
 public:
     UIVerticalLayout();
     UIVerticalLayout(const Vector2& position, const Vector2& size);
@@ -33,6 +35,7 @@ public:
 };
 // 水平布局
 class UIHorizontalLayout : public UILayout {
+    DECLARE_WIDGET_TYPE(UIHorizontalLayout)
 public:
     UIHorizontalLayout();
     UIHorizontalLayout(const Vector2& position, const Vector2& size);
