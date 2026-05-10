@@ -30,7 +30,7 @@ namespace Engine {
         ~GameEngine() = default;
 
         static bool initialize(const char* title, int width, int height);
-        static void shutdown();
+        void exitGame();
         static void update();
         static void beginDraw();
         static void endDraw();
@@ -38,10 +38,13 @@ namespace Engine {
         static float getDeltaTime();
         static int getScreenWidth();
         static int getScreenHeight();
+        bool windowShouldClose();
+    private:
+        bool window_should_close_=false;
     };
 
     bool initialize(const char* title, int width, int height);
-    void shutdown();
+    void exitGame();
     bool shouldClose();
     void update();
     void beginDraw();

@@ -12,7 +12,7 @@ int main() {
     // ============ 初始化游戏 ============
     Game::SuperMarioGame& game=Game::SuperMarioGame::instance();
     if (!game.initialize()) {
-        Engine::shutdown();
+        Engine::exitGame();
         return -1;
     }
 
@@ -24,7 +24,6 @@ int main() {
         auto currentTime = std::chrono::steady_clock::now();
         deltaTime = std::chrono::duration<float>(currentTime - lastTime).count();
         lastTime = currentTime;
-
         // 引擎更新
         Engine::update();
 
@@ -39,7 +38,7 @@ int main() {
 
     // ============ 清理 ============
     game.shutdown();
-    Engine::shutdown();
+    Engine::exitGame();
 
     return 0;
 }

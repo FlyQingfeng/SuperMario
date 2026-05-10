@@ -24,8 +24,8 @@ namespace Engine {
         return true;
     }
 
-    void GameEngine::shutdown() {
-        ::CloseWindow();
+    void GameEngine::exitGame() {
+        window_should_close_ = true;
     }
 
     void GameEngine::update() {
@@ -55,19 +55,23 @@ namespace Engine {
         return ::GetScreenHeight();
     }
 
+    bool GameEngine::windowShouldClose() {
+        return window_should_close_;
+    }
+
     // 初始化引擎
     bool initialize(const char* title, int width, int height) {
         return GameEngine::getEngine().initialize(title, width, height);
     }
 
     // 关闭引擎
-    void shutdown() {
-        GameEngine::getEngine().shutdown();
+    void exitGame() {
+        GameEngine::getEngine().exitGame();
     }
 
     // 是否应该关闭
     bool shouldClose() {
-        return WindowShouldClose();
+        return WindowShouldClose()  || GameEngine::getEngine().windowShouldClose();
     }
 
     // 每帧调用

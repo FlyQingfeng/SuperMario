@@ -24,7 +24,8 @@ public:
     std::shared_ptr<UIWidget> getFocusedWidget() const;
     
     void drawDebugInfo();
-    
+
+    void showDebugInfo(bool show);
 private:
     UIManager();
     ~UIManager() = default;
@@ -33,6 +34,7 @@ private:
     UIManager& operator=(const UIManager&) = delete;
     
     std::vector<std::shared_ptr<UIWidget>> m_widgets;
+    bool m_needClear = false; //标记是否需要清空
     std::weak_ptr<UIWidget> m_focusedWidget;
     bool m_showDebugInfo;
 };

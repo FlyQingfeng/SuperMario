@@ -11,6 +11,7 @@ GameLevel::GameLevel(Engine::GameBase2D* gameBase, Engine::Json::JsonObject json
 }
 
 bool GameLevel::init() {
+    if (!SceneBase2D::init()) return false;
     if (level_json_.isNull()) {
         return false;
     }

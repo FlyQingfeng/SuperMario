@@ -51,6 +51,9 @@ void Engine::GameBase::setCurrentScene(Ref<SceneBase> scene) {
         ENGINE_LOG_ERROR("scene 为空,设置失败")
         return;
     }
+    if (currenScenes_) {
+        currenScenes_->destroy();
+    }
     currenScenes_ = scene;
     if (!currenScenes_->isInit()) {
         currenScenes_->init();

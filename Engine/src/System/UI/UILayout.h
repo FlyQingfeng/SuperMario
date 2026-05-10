@@ -3,7 +3,7 @@
 #include "UIWidget.h"
 
 namespace Engine::UI {
-
+//布局控件
 class UILayout : public UIWidget {
 public:
     UILayout();
@@ -12,14 +12,16 @@ public:
     void setSpacing(int spacing);
     int getPadding() const;
     int getSpacing() const;
-    
-    virtual void updateLayout() = 0;
 
+
+    virtual void updateLayout() = 0;
+    void addChild(std::shared_ptr<UIWidget> child) override;
 protected:
     int m_padding;
     int m_spacing;
 };
 
+//垂直布局
 class UIVerticalLayout : public UILayout {
 public:
     UIVerticalLayout();
@@ -29,7 +31,7 @@ public:
     void render() override;
     void updateLayout() override;
 };
-
+// 水平布局
 class UIHorizontalLayout : public UILayout {
 public:
     UIHorizontalLayout();

@@ -22,10 +22,10 @@ namespace Engine {
         void setCurrentScene(Ref<SceneBase> scene);
         Ref<SceneBase> getCurrentScene() const;
 
+        virtual Ref<SceneBase> loadLevel(const std::string& name);
     protected:
         GameBase();
         virtual void loadAssets();
-        virtual Ref<SceneBase> loadLevel(const std::string& name);
         Ref<SceneBase> currenScenes_;
     };
 

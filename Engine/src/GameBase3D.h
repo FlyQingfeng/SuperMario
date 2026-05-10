@@ -21,10 +21,10 @@ public:
 
     RCamera3D& getCamera3D();
 
+    Ref<Engine::SceneBase> loadLevel(const std::string& name) override;
 protected:
     GameBase3D();
     void loadAssets() override;
-    Ref<Engine::SceneBase> loadLevel(const std::string& name) override;
 
     RCamera3D camera3d_;
     std::vector<Ref<const RTexture>> textures_;

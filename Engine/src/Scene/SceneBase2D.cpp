@@ -7,6 +7,7 @@ Engine::SceneBase2D::SceneBase2D(GameBase2D* gameBase) : SceneBase(gameBase) {
 }
 
 bool Engine::SceneBase2D::init() {
+    if (!SceneBase::init()) return false;
     if (!gameBase_) return false;
     return true;
 }

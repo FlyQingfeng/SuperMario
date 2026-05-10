@@ -14,8 +14,8 @@ namespace Game {
         void render() override;
         void shutdown() override;
 
+        Ref<Engine::SceneBase> loadLevel(const std::string& name) override;
     protected:
         void loadAssets() override;
-        Ref<Engine::SceneBase> loadLevel(const std::string& name) override;
     };
 } // namespace Game

@@ -6,6 +6,7 @@ Engine::SceneBase3D::SceneBase3D(GameBase3D* gameBase) : SceneBase(gameBase) {
 }
 
 bool Engine::SceneBase3D::init() {
+    if (!SceneBase::init()) return false;
     if (!gameBase_) return false;
     return true;
 }

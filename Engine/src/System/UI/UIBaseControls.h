@@ -40,10 +40,14 @@ public:
     void setTexturePath(const std::string& path);
     void setScale(float scale);
     void setTint(Color tint);
+    void setSourceRect(const Rectangle& rect);
+    void clearSourceRect();
     
     Texture2D getTexture() const;
     float getScale() const;
     Color getTint() const;
+    Rectangle getSourceRect() const;
+    bool hasSourceRect() const;
     
     void render() override;
 
@@ -53,6 +57,8 @@ private:
     float m_scale;
     Color m_tint;
     bool m_ownsTexture;
+    Rectangle m_sourceRect;
+    bool m_useSourceRect;
 };
 
 
@@ -75,7 +81,10 @@ public:
     void onMouseDown() override;
     void onMouseUp() override;
 
+    void setHasBack(bool has);
+
 private:
+    bool m_hasBack = true;
     std::string m_text;
     ClickCallback m_clickCallback;
     Color m_normalColor;

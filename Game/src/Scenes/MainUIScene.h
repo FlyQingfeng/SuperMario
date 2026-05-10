@@ -15,7 +15,5 @@ public:
 private:
     Ref<const RTexture> backTexture_;
     Ref<const RTexture> titleScreenTexture_;
-    std::shared_ptr<Engine::UI::UIImage> backgroundImage_;
-    std::shared_ptr<Engine::UI::UIButton> startButton_;
-    std::shared_ptr<Engine::UI::UIButton> exitButton_;
+    Ref<Engine::UI::UIWidget> main_ui_;
 };

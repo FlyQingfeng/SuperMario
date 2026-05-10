@@ -1,5 +1,6 @@
 #include "MainUIScene.h"
 #include "res.h"
+#include "Game/Game.h"
 
 bool MainUIScene::init() {
     if (!SceneBase2D::init()) return false;
@@ -16,40 +17,63 @@ bool MainUIScene::init() {
         return false;
     }
 
-    backgroundImage_ = std::make_shared<Engine::UI::UIImage>(
+    //创建Ui
+    main_ui_ = std::make_shared<Engine::UI::UIWidget>();
+    main_ui_->setSize(RVector2{static_cast<float>(GetScreenWidth()), static_cast<float>(GetScreenHeight())});
+    Engine::UI::UIManager::getInstance().addWidget(main_ui_);
+
+    auto backgroundImage_ = std::make_shared<Engine::UI::UIImage>(
         *const_cast<RTexture*>(backTexture_.get()),
         Vector2{0, 0}
     );
     backgroundImage_->setScale(Res::SCALE);
-    Engine::UI::UIManager::getInstance().addWidget(backgroundImage_);
+    main_ui_->addChild(backgroundImage_);
+
+    auto titleScreenImage_ = std::make_shared<Engine::UI::UIImage>(
+        *const_cast<RTexture*>(titleScreenTexture_.get()),
+        Vector2{0, 0}
+    );
+    titleScreenImage_->setScale(Res::SCALE);
+    titleScreenImage_->setSourceRect(Rectangle{1,60, 176, 88});
+    titleScreenImage_->setPosition(RVector2{static_cast<float>(GetScreenWidth()/2) - titleScreenImage_->getSize().x/2, 30});
+    main_ui_->addChild(titleScreenImage_);
+
+
 
     float buttonWidth = 200;
     float buttonHeight = 50;
     float screenWidth = static_cast<float>(GetScreenWidth());
     float x = (screenWidth - buttonWidth) / 2;
     float y = 300;
+    auto btn_lay = std::make_shared<Engine::UI::UIVerticalLayout>(RVector2{0,0}, Vector2{buttonWidth, buttonHeight*2 + 20});
+    btn_lay->setPosition({x,y});
+    main_ui_->addChild(btn_lay);
 
-    startButton_ = std::make_shared<Engine::UI::UIButton>(
+    auto startButton_ = std::make_shared<Engine::UI::UIButton>(
         "Start Game",
-        Vector2{x, y},
-        Vector2{buttonWidth, buttonHeight}
+        Vector2{0, 0},
+        Vector2{0, buttonHeight}
     );
+    startButton_->setHasBack(false);
     startButton_->setClickCallback([]() {
-        ENGINE_LOG_INFO("Start button clicked!");
+        auto level = Game::SuperMarioGame::instance().loadLevel("level_1");
+        Game::SuperMarioGame::instance().setCurrentScene(level);
     });
-    Engine::UI::UIManager::getInstance().addWidget(startButton_);
+    btn_lay->addChild(startButton_);
 
-    exitButton_ = std::make_shared<Engine::UI::UIButton>(
+    auto exitButton_ = std::make_shared<Engine::UI::UIButton>(
         "Exit",
-        Vector2{x, y + 70},
-        Vector2{buttonWidth, buttonHeight}
+        Vector2{0, 0},
+        Vector2{0, buttonHeight}
     );
+    exitButton_->setHasBack(false);
     exitButton_->setClickCallback([]() {
-        ENGINE_LOG_INFO("Exit button clicked!");
+        Engine::exitGame();
     });
-    Engine::UI::UIManager::getInstance().addWidget(exitButton_);
+    btn_lay->addChild(exitButton_);
 
     ENGINE_LOG_DEBUG("初始化 MainUIScene")
+    // Engine::UI::UIManager::getInstance().showDebugInfo(true);
     return true;
 }
 
@@ -58,19 +82,6 @@ void MainUIScene::update(double deltaTime) {
 }
 
 void MainUIScene::render() {
-    // if (backTexture_) {
-    //     backTexture_->Draw(RVector2{0, 0}, 0, Res::SCALE, WHITE);
-    // }
-    //
-    // if (titleScreenTexture_) {
-    //     float title_width = 176;
-    //     float title_height = 88;
-    //     RRectangle source_rect = RRectangle{1, 60, title_width, title_height};
-    //     float x = static_cast<float>(GetScreenWidth()) / 2.0 - source_rect.width * Res::SCALE / 2.0;
-    //     RRectangle dest_rect = RRectangle{x, 90, title_width * Res::SCALE, title_height * Res::SCALE};
-    //     titleScreenTexture_->Draw(source_rect, dest_rect, {0, 0}, 0, WHITE);
-    // }
-
     SceneBase2D::render();
 }
 

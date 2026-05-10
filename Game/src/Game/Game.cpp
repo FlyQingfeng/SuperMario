@@ -23,6 +23,7 @@ namespace Game {
             ENGINE_LOG_ERROR("加载关卡失败:{}", level_name);
             return false;
         }
+
         setCurrentScene(level);
         return true;
     }
@@ -58,16 +59,13 @@ namespace Game {
     Ref<Engine::SceneBase> SuperMarioGame::loadLevel(const std::string& name) {
         if (name == "start") {
             auto scene = std::make_shared<MainUIScene>(this);
-            if (scene->init()) {
-                return scene;
-            }
+            return scene;
         }else{
             std::string levelPath = std::string(GAME_ASSETS_PATH) + "/data/maps/" + name + ".json";
             ENGINE_LOG_DEBUG("关卡路径: {}",levelPath.c_str());
             if (Engine::FileUtils::Exists(levelPath)) {
                 Engine::Json::JsonValue level_json = Engine::FileUtils::LoadJSON(levelPath);
                 Ref<GameLevel> level = std::make_shared<GameLevel>(this,level_json.toObject());
-                level ->init();
                 return level;
             }else {
                 ENGINE_LOG_ERROR("关卡未找到:{}", levelPath.c_str());
