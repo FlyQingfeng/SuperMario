@@ -1,118 +1,289 @@
-//
-// Created by Administrator on 2026/2/19.
-//
-
 #include "Game.h"
-
-#include <iostream>
-
-#include "Scenes/GameLevel.h"
+#include "FrameTiming.h"
+#include "Engine.h"
+#include "Scenes/Art.h"
+#include <fstream>
+#include <algorithm>
+#include <cstdlib>
+#include <cmath>
 
 namespace Game {
+using namespace Art;
+namespace fs = std::filesystem;
+static auto &audio = Engine::AudioManager::Instance();
 
-    SuperMarioGame::SuperMarioGame()  {}
+bool SuperMarioGame::initialize() {
+    SetExitKey(KEY_NULL);
+    std::string root = std::string(GetApplicationDirectory()) + "/assets";
+    if (!Engine::FileUtils::Exists(root + "/data/maps/level_1.json"))
+        root = ASSETS_PATH;
+    for (int i = 0; i < 4; i++) {
+        maps[i].reset(
+            Engine::FileUtils::LoadJSON(root + "/data/maps/level_" + std::to_string(i + 1) + ".json"));
+        if (!level.load(maps[i].get(), i))
+            return false;
+    }
+    std::unique_ptr<cJSON, JsonFree> config(Engine::FileUtils::LoadJSON(root + "/data/player/mario.json"));
+    if (!assets.load(root) || !level.bind(assets, config.get())) {
+        assets.unload();
+        return false;
+    }
+#ifdef _WIN32
+    auto home = _wgetenv(L"LOCALAPPDATA");
+#else
+    auto home = std::getenv("HOME");
+#endif
+    savePath = (home ? fs::path(home) : fs::path(".")) / "SuperMario" / "progress.txt";
+    std::ifstream file(savePath);
+    for (auto &r : records) {
+        if (!(file >> r.score >> r.best) || r.score < 0 || !std::isfinite(r.best) || r.best < 0)
+            break;
+    }
+    canvas = LoadRenderTexture(1200, 600);
+    if (!canvas.id) {
+        assets.unload();
+        return false;
+    }
+    if (!loadFont(root)) {
+        assets.unload();
+        UnloadRenderTexture(canvas);
+        return false;
+    }
+    audio.Initialize();
+    std::string base = root + "/resources/";
+    audio.LoadMusic(base + "music/main_theme.ogg");
+    audio.LoadSound("jump", base + "sound/small_jump.ogg");
+    audio.LoadSound("appear", base + "sound/powerup_appears.ogg");
+    audio.LoadSound("grow", base + "sound/powerup.ogg");
+    audio.LoadSound("break", base + "sound/brick_smash.ogg");
+    audio.LoadSound("coin", base + "sound/coin.ogg");
+    audio.LoadSound("stomp", base + "sound/stomp.ogg");
+    audio.LoadSound("fall", base + "sound/bump.ogg");
+    audio.LoadSound("pipe", base + "sound/pipe.ogg");
+    audio.LoadSound("clear", base + "music/stage_clear.wav");
+    return true;
+}
+void SuperMarioGame::save() {
+    TIME_PHASE(save);
+    auto &r = records[selected];
+    r.score = std::max(r.score, level.score);
+    if (!r.best || r.best > level.seconds)
+        r.best = level.seconds;
 
-    SuperMarioGame::~SuperMarioGame() {}
-
-    bool SuperMarioGame::initialize() {
-        // ʹ��������ļ����߼�������
-        std::string configPath = std::string(ASSETS_PATH) + "/data/config.json";
-
-        if (Engine::FileUtils::Exists(configPath)) {
-            cJSON* config = Engine::FileUtils::LoadJSON(configPath);
-            // ��������...
-            cJSON_Delete(config);
+    std::error_code ec;
+    fs::create_directories(savePath.parent_path(), ec);
+    std::ofstream file(savePath);
+    for (auto entry : records)
+        file << entry.score << " " << entry.best << "\n";
+    file.close();
+    saveFailed = !file;
+}
+void SuperMarioGame::start() {
+    level.load(maps[selected].get(), selected);
+    audio.StopSound("clear");
+    audio.StopMusic();
+    audio.PlayMusic();
+    frozen = false;
+    screen = Screen::Play;
+}
+// 命中检测与绘制使用同一套 400 × 200 布局，避免按钮热区偏移。
+SuperMarioGame::Action SuperMarioGame::buttons(bool draw) {
+    Vector2 mouse = GetMousePosition();
+    mouse.x *= 400.f / GetScreenWidth();
+    mouse.y *= 200.f / GetScreenHeight();
+    Action hovered = Action::None;
+    auto button = [&](Rectangle rect, Action action, const char *text, bool primary = false) {
+        bool hot = CheckCollisionPointRec(mouse, rect);
+        if (hot)
+            hovered = action;
+        if (!draw)
+            return;
+        Color face = hot ? GetColor(0xffe894ff) : primary ? gold : GetColor(0x36416aff);
+        bool pressed = hot && IsMouseButtonDown(MOUSE_BUTTON_LEFT);
+        DrawRectangleRec({rect.x, rect.y + 1, rect.width, rect.height}, ink);
+        if (pressed)
+            rect.y += 1;
+        DrawRectangleRec(rect, face);
+        DrawRectangleLinesEx(rect, .6f, hot ? WHITE : Fade(WHITE, .32f));
+        int cx = int(rect.x + rect.width / 2), cy = int(rect.y + (rect.height - 10) / 2);
+        label(text, cx, cy, hot || primary ? ink : WHITE);
+    };
+    switch (screen) {
+    case Screen::Menu:
+        button({99, 101, 29, 18}, Action::Prev, "<");
+        button({272, 101, 29, 18}, Action::Next, ">");
+        button({99, 124, 202, 21}, Action::Confirm, "开始游戏   Enter", true);
+        button({99, 150, 97, 17}, Action::Debug, level.debug ? "F3 调试已开" : "F3 碰撞调试");
+        button({204, 150, 97, 17}, Action::Mute, audio.IsMuted() ? "M 已静音" : "M 声音开启");
+        button({350, 6, 44, 17}, Action::Quit, "退出");
+        break;
+    case Screen::Play:
+        button({361, 1, 37, 16}, Action::Pause, "暂停");
+        break;
+    case Screen::Pause:
+        button({91, 78, 218, 20}, Action::Confirm, "继续游戏   Esc", true);
+        button({91, 105, 106, 18}, Action::Restart, "R 重玩本关");
+        button({203, 105, 106, 18}, Action::Menu, "Q 返回菜单");
+        button({91, 130, 106, 18}, Action::Mute, audio.IsMuted() ? "M 已静音" : "M 声音开启");
+        button({203, 130, 106, 18}, Action::JumpSound,
+               level.jumpSoundEnabled ? "F2 跳跃音效开" : "F2 跳跃音效关");
+        break;
+    case Screen::Clear:
+        button({91, 105, 218, 20}, Action::Confirm, selected == 3 ? "返回菜单   Enter" : "进入下一关   Enter",
+               true);
+        button({91, 132, 106, 18}, Action::Restart, "R 重玩本关");
+        button({203, 132, 106, 18}, Action::Menu, "Q 返回菜单");
+        break;
+    }
+    return hovered;
+}
+void SuperMarioGame::update() {
+    Action hovered = buttons(false);
+    int cursor = hovered == Action::None ? MOUSE_CURSOR_DEFAULT : MOUSE_CURSOR_POINTING_HAND;
+    if (cursor != lastCursor) {
+        SetMouseCursor(cursor);
+        lastCursor = cursor;
+    }
+    auto click = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ? hovered : Action::None;
+    bool restart = IsKeyPressed(KEY_R) || click == Action::Restart;
+    bool menuRequested = IsKeyPressed(KEY_Q) || click == Action::Menu;
+    if (IsKeyPressed(KEY_F3) || click == Action::Debug)
+        level.debug = !level.debug;
+    // 在关卡内冻结模拟，保留相机、碰撞体和性能信息供调试。
+    if (screen == Screen::Play && IsKeyPressed(KEY_F5)) {
+        frozen = !frozen;
+        level.debug = true;
+    }
+    bool confirm = click == Action::Confirm;
+    bool back;
+    {
+        TIME_PHASE(input);
+        if (IsKeyPressed(KEY_M) || click == Action::Mute)
+            audio.ToggleMute();
+        if (IsKeyPressed(KEY_F2) || click == Action::JumpSound)
+            level.jumpSoundEnabled = !level.jumpSoundEnabled;
+        if (screen != Screen::Play) {
+            for (int key = GetKeyPressed(); key; key = GetKeyPressed())
+                confirm |= key == KEY_ENTER || key == KEY_SPACE;
         }
-
-        // ʹ���������Ƶ������
-        Engine::AudioManager::Instance().Initialize();
-        Engine::AudioManager::Instance().LoadSound("jump",
-            std::string(ASSETS_PATH) + "/audio/jump.wav");
-        Engine::AudioManager::Instance().LoadMusic(
-            std::string(ASSETS_PATH) + "/audio/bgm.mp3");
-        Engine::AudioManager::Instance().PlayMusic();
-
-        // ������Դ
-        loadAssets();
-
-        currenScenes_ = loadLevel("level_1");
-
-        return true;
+        back = IsKeyPressed(KEY_ESCAPE);
     }
-
-    void SuperMarioGame::update() {
-        // ��������
-        Engine::AudioManager::Instance().UpdateMusic();
-
-        // ��������
-        handleInput();
-
-    }
-
-    void SuperMarioGame::render() {
-        // ʹ���������Ⱦ��
-        Engine::Renderer::ClearBackground(RAYWHITE);
-
-        // ���� UI
-        // Renderer::DrawTexture()
-
-        int offset_y=50;
-        Engine::Renderer::DrawText(
-            "1   PLAYER GAME",
-            Engine::getScreenWidth()/2 - MeasureText("Super Mario", 20)/2, Engine::getScreenHeight()/2 - 20+offset_y, 20, DARKGRAY
-        );
-        Engine::Renderer::DrawText(
-            "2   PLAYER GAME",
-            Engine::getScreenWidth()/2 - MeasureText("Super Mario", 20)/2, Engine::getScreenHeight()/2 - 20+offset_y+40, 20, DARKGRAY
-        );
-
-        // std::cout << "Super Mario" << std::endl;
-    }
-
-    void SuperMarioGame::shutdown() {
-        Engine::AudioManager::Instance().Shutdown();
-
-        // ж����Դ
-        UnloadTexture(playerTexture);
-        UnloadTexture(tilesetTexture);
-    }
-
-    void SuperMarioGame::loadAssets() {
-    }
-
-    Ref<Engine::SceneBase> SuperMarioGame::loadLevel(const std::string &name) {
-        std::string levelPath = std::string(ASSETS_PATH) + "/data/maps/" + name + ".json";
-        ENGINE_LOG_DEBUG("%s",levelPath.c_str());
-        if (Engine::FileUtils::Exists(levelPath)) {
-            cJSON* level_json = Engine::FileUtils::LoadJSON(levelPath);
-
-            Ref<GameLevel> level = std::make_shared<GameLevel>(level_json);
-            level ->init();
-
-            cJSON_Delete(level_json);
-            return level;
+    switch (screen) {
+    case Screen::Menu:
+        if (back || click == Action::Quit)
+            quit = true;
+        if (click == Action::Next || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))
+            selected = (selected + 1) % 4;
+        if (click == Action::Prev || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))
+            selected = (selected + 3) % 4;
+        if (confirm)
+            start();
+        break;
+    case Screen::Play:
+        if (click == Action::Pause || back || IsKeyPressed(KEY_P) || !IsWindowFocused()) {
+            screen = Screen::Pause;
+            audio.SetMusicVolume(.1f);
+            break;
         }
-        return nullptr;
+        if (restart) {
+            start();
+            break;
+        }
+        if (!frozen)
+            level.update(GetFrameTime());
+        else if (IsKeyPressed(KEY_F6))
+            level.update(GameLevel::tick);
+        if (level.complete) {
+            screen = Screen::Clear;
+            audio.StopMusic();
+            audio.PlaySound("clear");
+            save();
+        }
+        break;
+    case Screen::Pause:
+        if (back || IsKeyPressed(KEY_P) || confirm) {
+            screen = Screen::Play;
+            audio.SetMusicVolume(.45f);
+        } else if (restart) {
+            audio.SetMusicVolume(.45f);
+            start();
+        } else if (menuRequested) {
+            audio.SetMusicVolume(.45f);
+            audio.StopMusic();
+            screen = Screen::Menu;
+        }
+        break;
+    case Screen::Clear:
+        if (back || menuRequested) {
+            screen = Screen::Menu;
+            audio.StopSound("clear");
+        } else if (restart)
+            start();
+        else if (confirm) {
+            if (selected < 3) {
+                selected++;
+                start();
+            } else {
+                screen = Screen::Menu;
+                audio.StopSound("clear");
+            }
+        }
+        break;
     }
-
-
-    void SuperMarioGame::handleInput() {
-        // ��������
-        if (IsKeyPressed(KEY_UP)) {
-            Engine::AudioManager::Instance().SetMasterVolume(
-                Engine::AudioManager::Instance().GetMasterVolume() + 0.1f
-            );
-        }
-        if (IsKeyPressed(KEY_DOWN)) {
-            Engine::AudioManager::Instance().SetMasterVolume(
-                Engine::AudioManager::Instance().GetMasterVolume() - 0.1f
-            );
-        }
-
-        // �������
-        if (IsKeyPressed(KEY_SPACE)) {
-            Engine::AudioManager::Instance().PlaySound("jump");
-        }
+}
+void SuperMarioGame::menu() {
+    auto bg = assets.backgrounds[0];
+    DrawTexturePro(bg, {0, 0, 448, 224}, {0, 0, 400, 200}, {}, 0, WHITE);
+    DrawTexturePro(assets.title, {1, 60, 176, 88}, {119, 5, 162, 81}, {}, 0, WHITE);
+    DrawTexturePro(assets.player, {178, 32, 12, 16}, {41, 163, 12, 16}, {}, 0, WHITE);
+    DrawRectangle(92, 90, 216, 83, Fade(ink, .95f));
+    const char *names[] = {"地上世界", "地下通道", "空中平台", "城堡"};
+    label(TextFormat("世界 1 - %d    %s", selected + 1, names[selected]), 200, 96, gold);
+    auto record = records[selected];
+    if (record.best > 0)
+        label(TextFormat("%d 分   %.2f 秒", record.score, record.best), 200, 109);
+    else
+        label("左右选关", 200, 109);
+    DrawRectangle(0, 179, 400, 21, Fade(ink, .82f));
+    label("A / D 移动    空格跳跃    Shift 加速    S 下管道    Esc 暂停", 200, 184);
+}
+void SuperMarioGame::overlay() {
+    DrawRectangle(0, 0, 400, 200, Fade(ink, .52f));
+    DrawRectangle(74, 44, 252, 112, ink);
+    DrawRectangle(74, 44, 252, 2, mint);
+    if (screen == Screen::Pause) {
+        label("游戏暂停", 200, 51, mint, 20);
+    } else {
+        label(selected == 3 ? "城堡通关" : "本关完成", 200, 48, gold, 18);
+        label(TextFormat("得分 %d    用时 %.2f 秒    失误 %d 次", level.score, level.seconds, level.falls),
+              200, 72);
+        label(saveFailed ? "存档失败" : TextFormat("最快成绩   %.2f 秒", records[selected].best), 200, 87,
+              gold);
     }
-
+}
+void SuperMarioGame::render() {
+    BeginTextureMode(canvas);
+    ClearBackground(ink);
+    if (screen != Screen::Menu)
+        level.render();
+    BeginMode2D({{}, {}, 0, 3});
+    if (frozen && screen == Screen::Play) {
+        DrawRectangle(95, 38, 210, 16, Fade(ink, .9f));
+        label("F5 继续模拟    F6 单步", 200, 41, gold);
+    }
+    if (screen == Screen::Menu)
+        menu();
+    else if (screen != Screen::Play)
+        overlay();
+    buttons(true);
+    EndMode2D();
+    EndTextureMode();
+    DrawTexturePro(canvas.texture, {0, 0, 1200, -600}, {0, 0, 1200, 600}, {0, 0}, 0, WHITE);
+}
+void SuperMarioGame::shutdown() {
+    unloadFont();
+    assets.unload();
+    audio.Shutdown();
+    UnloadRenderTexture(canvas);
+}
 } // namespace Game

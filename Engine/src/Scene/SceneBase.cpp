@@ -37,6 +37,7 @@ bool Engine::SceneBase::destroyGameObject(const std::string &name) {
         gamObjects_.erase(name);
         return true;
     }
+    return false;
 }
 
 bool Engine::SceneBase::destroyGameObject(Ref<GameObject> obj) {

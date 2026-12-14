@@ -6,6 +6,11 @@
 #define SUPERMARIO_AUDIOMANAGER_H
 
 
+#include <condition_variable>
+#include <functional>
+#include <mutex>
+#include <thread>
+#include <vector>
 #include <string>
 #include <unordered_map>
 #include "raylib.h"
@@ -26,7 +31,6 @@ namespace Engine {
         void LoadMusic(const std::string& path);
         void PlayMusic();
         void StopMusic();
-        void UpdateMusic();
 
         // 音量控制
         void SetMasterVolume(float vol);
@@ -42,6 +46,17 @@ namespace Engine {
         ~AudioManager();
 
         void UpdateAllVolumes();
+        void enqueue(std::function<void()> command);
+        void run();
+
+        // 主线程提交命令。设备、音频流和音效只由音频线程访问。
+        std::thread worker;
+        std::mutex mutex;
+        std::condition_variable wake;
+        std::vector<std::function<void()>> pending;
+        bool stopping = false;
+        float playbackMusicVolume = .45f;
+        float playbackSfxVolume = .8f;
 
         std::unordered_map<std::string, Sound> sounds;
         Music currentMusic;
@@ -50,7 +65,6 @@ namespace Engine {
         float musicVolume;
         float sfxVolume;
         bool isMuted;
-        float savedVolume;
     };
 
 } // namespace Engine

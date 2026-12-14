@@ -5,34 +5,36 @@
 #include <fstream>
 #include <sstream>
 #include <filesystem>
+#include <vector>
+
 #include "cJSON.h"
 
 namespace Engine {
 
     class FileUtils {
     public:
-        // ´ò¿ªÎÄ¼ş
+        // æ‰“å¼€æ–‡ä»¶
         static std::ifstream OpenRead(const std::string& path);
         static std::ofstream OpenWrite(const std::string& path);
 
-        // ¼ì²éÎÄ¼ş
+        // æ£€æŸ¥æ–‡ä»¶
         static bool Exists(const std::string& path);
         static bool IsEmpty(const std::string& path);
         static std::uintmax_t GetSize(const std::string& path);
 
-        // ¶ÁÈ¡ÄÚÈİ
+        // è¯»å–å†…å®¹
         static std::string ReadAllText(const std::string& path);
         static std::vector<std::string> ReadAllLines(const std::string& path);
 
-        // Ğ´ÈëÄÚÈİ
+        // å†™å…¥å†…å®¹
         static bool WriteAllText(const std::string& path, const std::string& content);
         static bool AppendText(const std::string& path, const std::string& content);
 
-        // JSON Ö§³Ö
+        // JSON æ”¯æŒ
         static cJSON* LoadJSON(const std::string& path);
         static bool SaveJSON(const std::string& path, cJSON* root, bool formatted = true);
 
-        // Â·¾¶¹¤¾ß
+        // è·¯å¾„å·¥å…·
         static std::string GetDirectoryName(const std::string& path);
         static std::string GetFileName(const std::string& path);
         static std::string GetExtension(const std::string& path);

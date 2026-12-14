@@ -98,7 +98,7 @@ Vec3 Vec3::RotateByQuaternion(Quaternion q)
 
 Vec3 Vec3::RotateByAxisAngle(Vec3 axis, float angle)
 {
-	//�޵������ת��ʽ��Rodrigues' rotation formula��
+	// 罗德里格斯旋转公式（Rodrigues' rotation formula）
 	axis = axis.Normalize();
 	float VxK = (this->X * axis.X + this->Y * axis.Y + this->Z * axis.Z);
 	Vec3 KXV = axis.CrossProduct(*this);

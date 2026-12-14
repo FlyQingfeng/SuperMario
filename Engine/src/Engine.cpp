@@ -17,7 +17,7 @@ namespace Engine {
 #ifdef ENGINE_DEBUG
         setTraceLogLevel(LOG_DEBUG);
 #else
-        setTraceLogLevel(LOG_NONE)
+        setTraceLogLevel(LOG_NONE);
 #endif
 
 

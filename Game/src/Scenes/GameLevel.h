@@ -1,37 +1,79 @@
-//
-// Created by Administrator on 2026/2/19.
-//
-
-#ifndef SUPERMARIOPROJECT_LEVEL1_H
-#define SUPERMARIOPROJECT_LEVEL1_H
-#include <unordered_map>
-
+#pragma once
 #include "Scene/SceneBase.h"
-#include "cJSON.h"
+#include "Entities/Player/Player.h"
+#include <array>
 
-class GameLevel : public Engine::SceneBase{
-public:
-    GameLevel(cJSON *json);
-
-    bool init() override;
-
-    void update(double deltaTime) override;
-
-    void render() override;
-
-    void destroy() override;
-
-    ~GameLevel() override;
-
-protected:
-    void loadGameObjectForJson();
-private:
-    cJSON *level_json_;
-    std::vector<Ref<Engine::GameObject>> gameObjects_;
-
-
-
+struct Assets {
+    Texture2D player{}, tiles{}, items{}, enemies{}, title{};
+    std::array<Texture2D, 4> backgrounds{};
+    bool load(const std::string &root);
+    void unload();
 };
+class GameLevel : public Engine::SceneBase {
+  public:
+    bool bind(Assets &assets, cJSON *config);
+    bool load(cJSON *map, int index);
+    void update(double dt) override;
+    void render() override;
+    void step(int dir, bool jump, bool held, bool run = false, bool down = false);
+    static constexpr float tick = 1.f / 120;
+    Rectangle bounds() const { return hero.getBounds(); }
+    int coins = 0, falls = 0, score = 0;
+    float seconds = 0;
+    bool complete = false, jumpSoundEnabled = true, debug = false;
+    bool onFloor() const { return hero.onFloor(); }
+    bool isBig() const { return hero.isBig(); }
+    int mushroomCount() const { return int(mushrooms.size()); }
+    int section() const { return area; }
+    int enemyCount() const { return int(enemies.size()); }
+    int blockCount() const { return int(blocks.size()); }
 
-
-#endif //SUPERMARIOPROJECT_LEVEL1_H
+  private:
+    enum Kind { Terrain, Brick, Box, MushroomBox, Used, Lift, Broken };
+    struct Block {
+        Rectangle rect;
+        Kind kind;
+        float speed = 0, lo = 0, hi = 0;
+        bool vertical = false;
+    };
+    struct Mushroom {
+        Rectangle rect;
+        float rise = 40, vx = 135, vy = 0;
+    };
+    struct Enemy {
+        Rectangle rect;
+        int type;
+        float origin;
+        bool dead = false;
+    };
+    struct Area {
+        float left, right;
+        Vector2 spawn;
+    };
+    struct Portal {
+        float x, targetY;
+        int destination;
+        bool down;
+    };
+    std::vector<Block> blocks;
+    std::vector<Mushroom> mushrooms;
+    float protection = 0;
+    bool pendingGrowth = false;
+    void updateMushrooms();
+    void hurt();
+    std::vector<Enemy> enemies;
+    std::vector<Vector2> money;
+    std::vector<Portal> portals;
+    std::vector<Area> areas;
+    Assets *art = nullptr;
+    Player hero;
+    int stage = 0, area = 0, standing = -1;
+    float scroll = 0, remaining = 0, finish = 0, coinTime = 0;
+    Vector2 popup{};
+    bool queued = false;
+    void enter(int section);
+    void die();
+    void collect(Vector2 at);
+    void moveLifts();
+    void collide(Rectangle previous);
+};

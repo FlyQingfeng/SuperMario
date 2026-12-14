@@ -1,0 +1,23 @@
+# 检查最终可执行文件，链接成功并不保证同名函数来自正确的 DLL。
+execute_process(COMMAND "${OBJDUMP}" -p "${GAME}"
+        RESULT_VARIABLE result OUTPUT_VARIABLE imports)
+if(NOT result EQUAL 0)
+    message(FATAL_ERROR "无法读取 ${GAME} 的导入表")
+endif()
+
+string(REPLACE "\n" ";" lines "${imports}")
+set(required PlaySound CloseWindow)
+foreach(line IN LISTS lines)
+    if(line MATCHES "DLL Name: +([^ \t\r]+)")
+        string(TOLOWER "${CMAKE_MATCH_1}" dll)
+    elseif(line MATCHES "[ \t](PlaySound|CloseWindow)[ \t\r]*$")
+        set(symbol "${CMAKE_MATCH_1}")
+        if(NOT dll STREQUAL "raylib.dll")
+            message(FATAL_ERROR "${symbol} 来自 ${dll}，应来自 raylib.dll")
+        endif()
+        list(REMOVE_ITEM required "${symbol}")
+    endif()
+endforeach()
+if(required)
+    message(FATAL_ERROR "导入表缺少 raylib 函数 ${required}")
+endif()

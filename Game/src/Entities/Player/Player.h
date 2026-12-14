@@ -1,26 +1,30 @@
-//
-// Created by Administrator on 2026/2/19.
-//
-
-#ifndef SUPERMARIOPROJECT_PLAYER_H
-#define SUPERMARIOPROJECT_PLAYER_H
+#pragma once
 #include "Actor/Actor.h"
+#include "cJSON.h"
+#include <array>
 
-
-class Player : public Engine::Actor{
-    // DECLARE_GAMEOBJECT_CLASS(Player)
-    DECLARE_GAMEOBJECT_CLASS_AS(Player,"Player")
-public:
-    bool init() override;
-
-    void update(float deltaTime) override;
-
+class Player : public Engine::Actor {
+    DECLARE_GAMEOBJECT_CLASS_AS(Player, "Player")
+  public:
+    bool bind(Texture2D image, cJSON *config);
+    void spawn(Vector2 feet);
+    bool move(float dt, int direction, bool pressed, bool held, bool run);
+    void land(float floor);
+    void setBig(bool value);
+    bool isBig() const { return big; }
+    void bounce();
+    void hitCeiling(float bottom);
+    void hitWall(float x);
     void render() override;
+    float velocityY() const { return vy; }
+    bool onFloor() const { return grounded; }
 
-    void destroy() override;
-
-    ~Player() override;
+  private:
+    using Frames = std::array<Rectangle, 7>;
+    Frames smallFrames{}, bigFrames{};
+    bool big = false;
+    float transformTime = 0;
+    float vx = 0, vy = 0, grace = 0, buffer = 0, stride = 0;
+    bool grounded = false;
+    int facing = 1;
 };
-
-
-#endif //SUPERMARIOPROJECT_PLAYER_H

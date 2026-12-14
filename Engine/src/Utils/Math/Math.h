@@ -20,33 +20,33 @@ public:
 	float Y;
 	float Z;
 
-	float Length();//³¤¶È
-	Vec3 Negate();//·´Ïò
-	Vec3 Normalize();//µ¥Î»»¯
-	Vec3 Project(const Vec3& vec);//ÔÚ¸ÃÏòÁ¿ÉÏµÄÍ¶Ó°
-	Vec3 Reject(const Vec3& vec);//Ê¸Á¿ÒÖÖÆ
-	Vec3 Transform(Matrix mat);//¾ØÕó±ä»»
-	Vec3 RotateByQuaternion(Quaternion q);//°´ËÄÔªÊıĞı×ª
-	Vec3 RotateByAxisAngle(Vec3 axis, float angle);//°´ÏòÁ¿ÖáĞı×ª
-	Vec3 CrossProduct(Vec3 vec);//²æ³Ë
-	Vec3 Reflect(Vec3 normal);//¼ÆËã·¨ÏßµÄ·´ÉäÊ¸Á¿
-	Vec3 Invert();//È¡µ¹
+	float Length();//é•¿åº¦
+	Vec3 Negate();//åå‘
+	Vec3 Normalize();//å•ä½åŒ–
+	Vec3 Project(const Vec3& vec);//åœ¨è¯¥å‘é‡ä¸Šçš„æŠ•å½±
+	Vec3 Reject(const Vec3& vec);//çŸ¢é‡æŠ‘åˆ¶
+	Vec3 Transform(Matrix mat);//çŸ©é˜µå˜æ¢
+	Vec3 RotateByQuaternion(Quaternion q);//æŒ‰å››å…ƒæ•°æ—‹è½¬
+	Vec3 RotateByAxisAngle(Vec3 axis, float angle);//æŒ‰å‘é‡è½´æ—‹è½¬
+	Vec3 CrossProduct(Vec3 vec);//å‰ä¹˜
+	Vec3 Reflect(Vec3 normal);//è®¡ç®—æ³•çº¿çš„åå°„çŸ¢é‡
+	Vec3 Invert();//å–å€’
 
-	static Vec3 Zero();//0ÏòÁ¿
-	static Vec3 One();//1ÏòÁ¿
-	static std::string toString(const Vec3& v);//ÎÄ±¾¸ñÊ½»¯
-	static Vec3 Lerp(const Vec3& v1, const Vec3& v2,float amount);//ÏßĞÔ²åÖµ
-	static float Distance(const Vec3& v1, const Vec3& v2);//¼ÆËã¾àÀë
-	static float Angle(const Vec3& v1, const Vec3& v2);//¼ÆËã½Ç¶È
-	static Vec3 Refract(Vec3 v, Vec3 n, float r);//¼ÆËã·´Éä vÈëÉäÏòÁ¿ n Æ½Ãæ·¨ÏòÁ¿
-	Vector3 toVector3();//×ªµ½Ô­Éúraylib±ê×¼ÏòÁ¿½á¹¹
-	Vector2 toVector2();//×ªµ½Ô­Éúraylib±ê×¼ÏòÁ¿½á¹¹
+	static Vec3 Zero();//0å‘é‡
+	static Vec3 One();//1å‘é‡
+	static std::string toString(const Vec3& v);//æ–‡æœ¬æ ¼å¼åŒ–
+	static Vec3 Lerp(const Vec3& v1, const Vec3& v2,float amount);//çº¿æ€§æ’å€¼
+	static float Distance(const Vec3& v1, const Vec3& v2);//è®¡ç®—è·ç¦»
+	static float Angle(const Vec3& v1, const Vec3& v2);//è®¡ç®—è§’åº¦
+	static Vec3 Refract(Vec3 v, Vec3 n, float r);//è®¡ç®—åå°„ vå…¥å°„å‘é‡ n å¹³é¢æ³•å‘é‡
+	Vector3 toVector3();//è½¬åˆ°åŸç”Ÿraylibæ ‡å‡†å‘é‡ç»“æ„
+	Vector2 toVector2();//è½¬åˆ°åŸç”Ÿraylibæ ‡å‡†å‘é‡ç»“æ„
 
-	//ÔËËã·ûÖØÔØ
+	//è¿ç®—ç¬¦é‡è½½
 	Vec3 operator+(const Vec3& vec);
 	Vec3 operator-(const Vec3& vec);
 	Vec3 operator*(const float& v);
-	Vec3 operator*(const Vec3& vec);//µã³Ë
+	Vec3 operator*(const Vec3& vec);//ç‚¹ä¹˜
 	Vec3 operator/(const Vec3& vec);
 	Vec3 operator/(const float& v);
 

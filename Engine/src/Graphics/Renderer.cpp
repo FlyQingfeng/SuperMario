@@ -29,5 +29,5 @@ void Engine::Renderer::BeginMode2D(Camera2D camera) {
 }
 
 void Engine::Renderer::EndMode2D() {
-    ::EndBlendMode();
+    ::EndMode2D();
 }
