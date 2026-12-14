@@ -4,7 +4,7 @@
 
 ## 依赖：独立引擎仓库 Feather2D
 
-本仓库只包含游戏层与资源，引擎已拆分为独立仓库 **Feather2D**（当前要求 Feather2D 2.2，C++26）。配置时会按以下顺序查找引擎：
+本仓库只包含游戏层与资源，引擎已拆分为独立仓库 **Feather2D**（当前要求 Feather2D 2.3，C++26）。配置时会按以下顺序查找引擎：
 
 1. `-DFEATHER2D_DIR=<路径>` 显式指定
 2. 本仓库内的 `external/Feather2D`（推荐作为 git submodule）
