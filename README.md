@@ -2,6 +2,41 @@
 
 在 CLion 中打开仓库根目录，选择 Windows x64 MinGW 工具链和 Debug 配置，运行或调试 SuperMario。使用项目已有的地图、动画图集、角色帧配置与音频。默认开放全部四关，方便直接定位测试场景。
 
+## 依赖：独立引擎仓库 Feather2D
+
+本仓库只包含游戏层与资源，引擎已拆分为独立仓库 **Feather2D**（当前要求 Feather2D 2.1）。配置时会按以下顺序查找引擎：
+
+1. `-DFEATHER2D_DIR=<路径>` 显式指定
+2. 本仓库内的 `external/Feather2D`（推荐作为 git submodule）
+3. 与 `SuperMario` 同级的 `../Feather2D`
+
+也支持通过 CMake FetchContent 自动拉取：
+
+```powershell
+cmake -S . -B cmake-build-debug -G Ninja -DCMAKE_BUILD_TYPE=Debug `
+  -DFEATHER2D_USE_FETCHCONTENT=ON `
+  -DFEATHER2D_REPO_URL=https://github.com/FlyQingfeng/Feather2D.git
+```
+
+本地开发推荐目录结构与构建：
+
+```text
+MyProjects/
+├── Feather2D/    # 独立引擎仓库
+└── SuperMario/    # 本仓库
+```
+
+```powershell
+cmake --build cmake-build-debug
+ctest --test-dir cmake-build-debug --output-on-failure
+```
+
+如果使用子模块：
+
+```powershell
+git submodule add https://github.com/FlyQingfeng/Feather2D.git external/Feather2D
+```
+
 ## 操作和调试
 
 主菜单和结算页可用鼠标左键操作。关卡右上角可点击暂停，暂停菜单支持继续、重玩、返回和声音开关。
@@ -21,6 +56,12 @@
 | F3 | 显示坐标、区域、碰撞体总数和帧率。黄框为角色，绿框为地形，红框为敌人，蓝框为管道触发区 |
 | F5 / F6 | 冻结或恢复模拟 / 冻结时推进一个 1/120 秒物理步。窗口和音频继续工作 |
 
+## 引擎能力
+
+游戏使用独立仓库 **Feather2D** 提供的 2D 游戏框架，涵盖输入管理、场景栈、资源缓存与热重载、组件系统、帧动画、2D 物理、UI 控件、Tween、TileMap、粒子、对象池、Prefab/JSON 序列化、运行时场景编辑器、相机工具与多线程音频。
+
+完整模块说明、API 示例和引擎独立构建/测试方式见 `Feather2D/README.md`。
+
 ## 测试入口
 
 - `Game/src/Scenes/GameLevel.cpp` 解析关卡，执行角色移动、碰撞、管道、金币和终点判定。断点可放在 `step`、`collide` 和 `enter`。
@@ -28,6 +69,7 @@
 - `Game/src/Scenes/MapRenderer.cpp` 通过引擎相机绘制关卡，碰撞用 600 高度的世界坐标，贴图按源图高度换算。
 - `Game/tests/RouteTests.cpp` 以固定帧输入测试四关的起点、跳跃与终点，另测问号砖、成长与受伤、受伤复位及第一关地下通道。调整物理参数后，回放可能需要重新录制。
 - `Game/tests/CheckRaylibImports.cmake` 检查 MinGW 生成的 EXE，避免 PlaySound 和 CloseWindow 被 Win32 同名导出替代。
+- 引擎模块单元测试位于 `Feather2D/tests/Feather2DTests.cpp`（在 Feather2D 仓库或顶层 ctest 中运行），覆盖：对象缩放碰撞框、场景对象自动更新/销毁、场景栈切换、固定时间步、定时器、事件总线、输入动作/JSON 绑定、资源缓存与路径归一化、组件生命周期、动画剪辑采样/JSON 加载/Animator、2D 物理重力/碰撞/单向平台/图层/触发器/射线检测、UI 按钮交互与遮挡、TileMap 加载/碰撞/坐标转换、粒子发射/更新/回收/确定性、对象池复用、Prefab JSON 加载与序列化往返、FileWatcher 变更检测、状态机切换与回调、SpriteRenderer 源矩形解析/翻转/动画联动、Prefab 动画组件挂载、相机坐标往返与视口计算、Camera2DFollow 死区/平滑/边界/缩放、SceneEditor 选择/拖拽/吸附/删除、组件工厂动态加载与组件 JSON 序列化往返、Tween 缓动/延迟/循环/管理、UIImage 与 UI 拖拽/滚动/布局/虚拟分辨率适配。
 
 ```powershell
 cmake --build cmake-build-debug

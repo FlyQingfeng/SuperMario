@@ -5,9 +5,9 @@
 #ifndef SUPERMARIOPROJECT_MAINUISENCE_H
 #define SUPERMARIOPROJECT_MAINUISENCE_H
 
-#include "Engine.h"
+#include "Feather2D.h"
 
-class MainUIScene : public Engine::SceneBase{
+class MainUIScene : public Feather2D::SceneBase{
 public:
     bool init() override;
 

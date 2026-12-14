@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
     constexpr int floors[] = {538, 540, 538, 280};
     for (int index = 0; index < 4; index++) {
         std::string path = std::string(argv[1]) + "/level_" + std::to_string(index + 1) + ".json";
-        std::unique_ptr<cJSON, decltype(&cJSON_Delete)> doc(Engine::FileUtils::LoadJSON(path), cJSON_Delete);
+        std::unique_ptr<cJSON, decltype(&cJSON_Delete)> doc(Feather2D::FileUtils::LoadJSON(path), cJSON_Delete);
         CHECK(level.load(doc.get(), index));
         doc.reset();
         CHECK(level.enemyCount() > 0 && level.blockCount() > 10);
@@ -37,7 +37,7 @@ int main(int argc, char **argv) {
                     level.enemyCount());
     }
     std::unique_ptr<cJSON, decltype(&cJSON_Delete)> first(
-        Engine::FileUtils::LoadJSON(std::string(argv[1]) + "/level_1.json"), cJSON_Delete);
+        Feather2D::FileUtils::LoadJSON(std::string(argv[1]) + "/level_1.json"), cJSON_Delete);
     CHECK(level.load(first.get(), 0));
     while (level.bounds().x < 662 && level.seconds < 3)
         level.step(1, false, false);
@@ -109,7 +109,7 @@ int main(int argc, char **argv) {
                                       {18, 114, 239, 363, 491, 539, 646, 718, 777, 821, 886, 925, 1055, 1221,
                                        1346, 1479, 1625, 1743, 1832}};
     for (int idx = 0; idx < 4; idx++) {
-        first.reset(Engine::FileUtils::LoadJSON(std::string(argv[1]) + "/level_" + std::to_string(idx + 1) +
+        first.reset(Feather2D::FileUtils::LoadJSON(std::string(argv[1]) + "/level_" + std::to_string(idx + 1) +
                                                 ".json"));
         CHECK(level.load(first.get(), idx));
         auto &route = jumps[idx];

@@ -1,4 +1,4 @@
-#include "Engine.h"
+#include "Feather2D.h"
 #include <cstdio>
 #include "Game/Game.h"
 #include "Game/FrameTiming.h"
@@ -9,30 +9,30 @@ void configureGameInput(void *window);
 
 int main() {
     // ============ 初始化引擎 ============
-    if (!Engine::initialize("超级马里奥", 1200, 600)) {
+    if (!Feather2D::initialize("超级马里奥", 1200, 600)) {
         return -1;
     }
 
 #ifdef _WIN32
     configureGameInput(GetWindowHandle());
 #endif
-    Engine::setTargetFPS(60);
+    Feather2D::setTargetFPS(60);
 
     // ============ 初始化游戏 ============
     Game::SuperMarioGame game;
     if (!game.initialize()) {
-        Engine::shutdown();
+        Feather2D::shutdown();
         return -1;
     }
 
     // ============ 游戏主循环 ============
-    while (!Engine::shouldClose() && !game.quitting()) {
+    while (!Feather2D::shouldClose() && !game.quitting()) {
 #ifdef GAME_DEBUG
         FrameTiming::current = {};
         const double frameStart = GetTime();
 #endif
         // 引擎更新
-        Engine::update();
+        Feather2D::update();
 
         // 游戏更新
         game.update();
@@ -41,12 +41,12 @@ int main() {
         const double updated = GetTime();
 #endif
         // 绘制
-        Engine::beginDraw();
+        Feather2D::beginDraw();
         game.render();
 #ifdef GAME_DEBUG
         const double rendered = GetTime();
 #endif
-        Engine::endDraw();
+        Feather2D::endDraw();
 #ifdef GAME_DEBUG
         // EndDrawing 包括交换缓冲区、限帧和窗口消息处理。只记录明显卡顿。
         const double end = GetTime();
@@ -66,7 +66,7 @@ int main() {
 
     // ============ 清理 ============
     game.shutdown();
-    Engine::shutdown();
+    Feather2D::shutdown();
 
     return 0;
 }

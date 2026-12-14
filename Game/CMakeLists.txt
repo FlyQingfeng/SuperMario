@@ -20,9 +20,9 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 )
 
 # ============ 链接游戏引擎 ============
-# 只需要链接 Engine，不需要直接链接 raylib/cjson
+# 只需要链接 Feather2D，不需要直接链接 raylib/cjson
 target_link_libraries(${PROJECT_NAME} PRIVATE
-        GameEngine
+        Feather2D
 )
 
 # ============ 编译定义 ============
@@ -51,7 +51,7 @@ if(BUILD_TESTING)
     add_executable(RouteTests tests/RouteTests.cpp
             src/Scenes/GameLevel.cpp src/Scenes/MapRenderer.cpp src/Scenes/Art.cpp src/Entities/Player/Player.cpp)
     target_include_directories(RouteTests PRIVATE src)
-    target_link_libraries(RouteTests PRIVATE GameEngine)
+    target_link_libraries(RouteTests PRIVATE Feather2D)
     if(MINGW)
         target_link_options(RouteTests PRIVATE -static)
         add_custom_command(TARGET RouteTests POST_BUILD

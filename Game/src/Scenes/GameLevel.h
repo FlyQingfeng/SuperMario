@@ -4,12 +4,12 @@
 #include <array>
 
 struct Assets {
-    Texture2D player{}, tiles{}, items{}, enemies{}, title{};
-    std::array<Texture2D, 4> backgrounds{};
+    std::shared_ptr<Texture2D> player, tiles, items, enemies, title;
+    std::array<std::shared_ptr<Texture2D>, 4> backgrounds{};
     bool load(const std::string &root);
     void unload();
 };
-class GameLevel : public Engine::SceneBase {
+class GameLevel : public Feather2D::SceneBase {
   public:
     bool bind(Assets &assets, cJSON *config);
     bool load(cJSON *map, int index);

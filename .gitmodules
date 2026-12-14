@@ -1,0 +1,3 @@
+[submodule "external/Feather2D"]
+	path = external/Feather2D
+	url = https://github.com/FlyQingfeng/Feather2D.git

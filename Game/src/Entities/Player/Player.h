@@ -3,7 +3,7 @@
 #include "cJSON.h"
 #include <array>
 
-class Player : public Engine::Actor {
+class Player : public Feather2D::Actor {
     DECLARE_GAMEOBJECT_CLASS_AS(Player, "Player")
   public:
     bool bind(Texture2D image, cJSON *config);

@@ -1,6 +1,7 @@
 #include "GameLevel.h"
 #include "Game/FrameTiming.h"
 #include "Audio/AudioManager.h"
+#include "Input/InputManager.h"
 #include <algorithm>
 #include <cmath>
 
@@ -9,12 +10,13 @@ float number(cJSON *row, const char *key, float fallback = 0) {
     auto n = cJSON_GetObjectItem(row, key);
     return cJSON_IsNumber(n) ? float(n->valuedouble) : fallback;
 }
-auto &sound = Engine::AudioManager::Instance();
+auto &sound = Feather2D::AudioManager::Instance();
+auto &input = Feather2D::InputManager::Instance();
 } // namespace
 
 bool GameLevel::bind(Assets &assets, cJSON *config) {
     art = &assets;
-    return hero.bind(assets.player, config);
+    return hero.bind(*assets.player, config);
 }
 
 bool GameLevel::load(cJSON *map, int index) {
@@ -156,12 +158,13 @@ void GameLevel::update(double dt) {
     int dir;
     {
         TIME_PHASE(input);
-        for (int k = GetKeyPressed(); k; k = GetKeyPressed())
-            queued |= k == KEY_SPACE || k == KEY_W || k == KEY_UP;
-        held = IsKeyDown(KEY_SPACE) || IsKeyDown(KEY_W) || IsKeyDown(KEY_UP);
-        run = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
-        down = IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN);
-        dir = int(IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) - int(IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT));
+        queued |= input.IsKeyPressed(KEY_SPACE) || input.IsKeyPressed(KEY_W) ||
+                  input.IsKeyPressed(KEY_UP);
+        held = input.IsKeyDown(KEY_SPACE) || input.IsKeyDown(KEY_W) || input.IsKeyDown(KEY_UP);
+        run = input.IsKeyDown(KEY_LEFT_SHIFT) || input.IsKeyDown(KEY_RIGHT_SHIFT);
+        down = input.IsKeyDown(KEY_S) || input.IsKeyDown(KEY_DOWN);
+        dir = int(input.IsKeyDown(KEY_D) || input.IsKeyDown(KEY_RIGHT)) -
+              int(input.IsKeyDown(KEY_A) || input.IsKeyDown(KEY_LEFT));
     }
     TIME_PHASE(physics);
     while (remaining >= tick && !complete) {

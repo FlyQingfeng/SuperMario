@@ -1,6 +1,6 @@
 #include "Game.h"
 #include "FrameTiming.h"
-#include "Engine.h"
+#include "Feather2D.h"
 #include "Scenes/Art.h"
 #include <fstream>
 #include <algorithm>
@@ -10,20 +10,21 @@
 namespace Game {
 using namespace Art;
 namespace fs = std::filesystem;
-static auto &audio = Engine::AudioManager::Instance();
+static auto &audio = Feather2D::AudioManager::Instance();
+static auto &input = Feather2D::InputManager::Instance();
 
 bool SuperMarioGame::initialize() {
     SetExitKey(KEY_NULL);
     std::string root = std::string(GetApplicationDirectory()) + "/assets";
-    if (!Engine::FileUtils::Exists(root + "/data/maps/level_1.json"))
+    if (!Feather2D::FileUtils::Exists(root + "/data/maps/level_1.json"))
         root = ASSETS_PATH;
     for (int i = 0; i < 4; i++) {
         maps[i].reset(
-            Engine::FileUtils::LoadJSON(root + "/data/maps/level_" + std::to_string(i + 1) + ".json"));
+            Feather2D::FileUtils::LoadJSON(root + "/data/maps/level_" + std::to_string(i + 1) + ".json"));
         if (!level.load(maps[i].get(), i))
             return false;
     }
-    std::unique_ptr<cJSON, JsonFree> config(Engine::FileUtils::LoadJSON(root + "/data/player/mario.json"));
+    std::unique_ptr<cJSON, JsonFree> config(Feather2D::FileUtils::LoadJSON(root + "/data/player/mario.json"));
     if (!assets.load(root) || !level.bind(assets, config.get())) {
         assets.unload();
         return false;
@@ -88,7 +89,7 @@ void SuperMarioGame::start() {
 }
 // 命中检测与绘制使用同一套 400 × 200 布局，避免按钮热区偏移。
 SuperMarioGame::Action SuperMarioGame::buttons(bool draw) {
-    Vector2 mouse = GetMousePosition();
+    Vector2 mouse = input.GetMousePosition();
     mouse.x *= 400.f / GetScreenWidth();
     mouse.y *= 200.f / GetScreenHeight();
     Action hovered = Action::None;
@@ -99,7 +100,7 @@ SuperMarioGame::Action SuperMarioGame::buttons(bool draw) {
         if (!draw)
             return;
         Color face = hot ? GetColor(0xffe894ff) : primary ? gold : GetColor(0x36416aff);
-        bool pressed = hot && IsMouseButtonDown(MOUSE_BUTTON_LEFT);
+        bool pressed = hot && input.IsMouseButtonDown(MOUSE_BUTTON_LEFT);
         DrawRectangleRec({rect.x, rect.y + 1, rect.width, rect.height}, ink);
         if (pressed)
             rect.y += 1;
@@ -144,13 +145,13 @@ void SuperMarioGame::update() {
         SetMouseCursor(cursor);
         lastCursor = cursor;
     }
-    auto click = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ? hovered : Action::None;
-    bool restart = IsKeyPressed(KEY_R) || click == Action::Restart;
-    bool menuRequested = IsKeyPressed(KEY_Q) || click == Action::Menu;
-    if (IsKeyPressed(KEY_F3) || click == Action::Debug)
+    auto click = input.IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ? hovered : Action::None;
+    bool restart = input.IsKeyPressed(KEY_R) || click == Action::Restart;
+    bool menuRequested = input.IsKeyPressed(KEY_Q) || click == Action::Menu;
+    if (input.IsKeyPressed(KEY_F3) || click == Action::Debug)
         level.debug = !level.debug;
     // 在关卡内冻结模拟，保留相机、碰撞体和性能信息供调试。
-    if (screen == Screen::Play && IsKeyPressed(KEY_F5)) {
+    if (screen == Screen::Play && input.IsKeyPressed(KEY_F5)) {
         frozen = !frozen;
         level.debug = true;
     }
@@ -158,29 +159,28 @@ void SuperMarioGame::update() {
     bool back;
     {
         TIME_PHASE(input);
-        if (IsKeyPressed(KEY_M) || click == Action::Mute)
+        if (input.IsKeyPressed(KEY_M) || click == Action::Mute)
             audio.ToggleMute();
-        if (IsKeyPressed(KEY_F2) || click == Action::JumpSound)
+        if (input.IsKeyPressed(KEY_F2) || click == Action::JumpSound)
             level.jumpSoundEnabled = !level.jumpSoundEnabled;
         if (screen != Screen::Play) {
-            for (int key = GetKeyPressed(); key; key = GetKeyPressed())
-                confirm |= key == KEY_ENTER || key == KEY_SPACE;
+            confirm |= input.IsKeyPressed(KEY_ENTER) || input.IsKeyPressed(KEY_SPACE);
         }
-        back = IsKeyPressed(KEY_ESCAPE);
+        back = input.IsKeyPressed(KEY_ESCAPE);
     }
     switch (screen) {
     case Screen::Menu:
         if (back || click == Action::Quit)
             quit = true;
-        if (click == Action::Next || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D))
+        if (click == Action::Next || input.IsKeyPressed(KEY_RIGHT) || input.IsKeyPressed(KEY_D))
             selected = (selected + 1) % 4;
-        if (click == Action::Prev || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))
+        if (click == Action::Prev || input.IsKeyPressed(KEY_LEFT) || input.IsKeyPressed(KEY_A))
             selected = (selected + 3) % 4;
         if (confirm)
             start();
         break;
     case Screen::Play:
-        if (click == Action::Pause || back || IsKeyPressed(KEY_P) || !IsWindowFocused()) {
+        if (click == Action::Pause || back || input.IsKeyPressed(KEY_P) || !IsWindowFocused()) {
             screen = Screen::Pause;
             audio.SetMusicVolume(.1f);
             break;
@@ -190,8 +190,8 @@ void SuperMarioGame::update() {
             break;
         }
         if (!frozen)
-            level.update(GetFrameTime());
-        else if (IsKeyPressed(KEY_F6))
+            level.update(Feather2D::getDeltaTime());
+        else if (input.IsKeyPressed(KEY_F6))
             level.update(GameLevel::tick);
         if (level.complete) {
             screen = Screen::Clear;
@@ -201,7 +201,7 @@ void SuperMarioGame::update() {
         }
         break;
     case Screen::Pause:
-        if (back || IsKeyPressed(KEY_P) || confirm) {
+        if (back || input.IsKeyPressed(KEY_P) || confirm) {
             screen = Screen::Play;
             audio.SetMusicVolume(.45f);
         } else if (restart) {
@@ -232,10 +232,10 @@ void SuperMarioGame::update() {
     }
 }
 void SuperMarioGame::menu() {
-    auto bg = assets.backgrounds[0];
-    DrawTexturePro(bg, {0, 0, 448, 224}, {0, 0, 400, 200}, {}, 0, WHITE);
-    DrawTexturePro(assets.title, {1, 60, 176, 88}, {119, 5, 162, 81}, {}, 0, WHITE);
-    DrawTexturePro(assets.player, {178, 32, 12, 16}, {41, 163, 12, 16}, {}, 0, WHITE);
+    const Texture2D &bg = *assets.backgrounds[0];
+    Feather2D::Renderer::DrawTexturePro(bg, {0, 0, 448, 224}, {0, 0, 400, 200}, {}, 0, WHITE);
+    Feather2D::Renderer::DrawTexturePro(*assets.title, {1, 60, 176, 88}, {119, 5, 162, 81}, {}, 0, WHITE);
+    Feather2D::Renderer::DrawTexturePro(*assets.player, {178, 32, 12, 16}, {41, 163, 12, 16}, {}, 0, WHITE);
     DrawRectangle(92, 90, 216, 83, Fade(ink, .95f));
     const char *names[] = {"地上世界", "地下通道", "空中平台", "城堡"};
     label(TextFormat("世界 1 - %d    %s", selected + 1, names[selected]), 200, 96, gold);
@@ -278,7 +278,8 @@ void SuperMarioGame::render() {
     buttons(true);
     EndMode2D();
     EndTextureMode();
-    DrawTexturePro(canvas.texture, {0, 0, 1200, -600}, {0, 0, 1200, 600}, {0, 0}, 0, WHITE);
+    Feather2D::Renderer::DrawTexturePro(canvas.texture, {0, 0, 1200, -600}, {0, 0, 1200, 600},
+                                     {0, 0}, 0, WHITE);
 }
 void SuperMarioGame::shutdown() {
     unloadFont();

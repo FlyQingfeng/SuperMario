@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "Graphics/Renderer.h"
 #include <algorithm>
 #include <cmath>
 
@@ -91,7 +92,7 @@ void Player::render() {
     float height = showBig ? 84.f : 42.f;
     float w = src.width * 2.68f;
     src.width *= facing;
-    DrawTexturePro(
+    Feather2D::Renderer::DrawTexturePro(
         texture_, src,
         {std::round(position_.x + 16 - w / 2), std::round(position_.y + size_.y - height), w, height}, {}, 0,
         WHITE);
