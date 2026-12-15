@@ -9,12 +9,12 @@ void configureGameInput(void *window);
 
 int main() {
     // ============ 初始化引擎 ============
-    if (!Feather2D::initialize("超级马里奥", 1200, 600)) {
+    if (!Feather2D::initialize("超级马里奥", 1200, 600, {.exitKey = std::nullopt})) {
         return -1;
     }
 
 #ifdef _WIN32
-    configureGameInput(GetWindowHandle());
+    configureGameInput(Feather2D::Window::nativeHandle());
 #endif
     Feather2D::setTargetFPS(60);
 
@@ -29,7 +29,7 @@ int main() {
     while (!Feather2D::shouldClose() && !game.quitting()) {
 #ifdef GAME_DEBUG
         FrameTiming::current = {};
-        const double frameStart = GetTime();
+        const double frameStart = Feather2D::getTime();
 #endif
         // 引擎更新
         Feather2D::update();
@@ -38,18 +38,18 @@ int main() {
         game.update();
 
 #ifdef GAME_DEBUG
-        const double updated = GetTime();
+        const double updated = Feather2D::getTime();
 #endif
         // 绘制
         Feather2D::beginDraw();
         game.render();
 #ifdef GAME_DEBUG
-        const double rendered = GetTime();
+        const double rendered = Feather2D::getTime();
 #endif
         Feather2D::endDraw();
 #ifdef GAME_DEBUG
         // EndDrawing 包括交换缓冲区、限帧和窗口消息处理。只记录明显卡顿。
-        const double end = GetTime();
+        const double end = Feather2D::getTime();
         if (end - frameStart > .05) {
             const auto &f = FrameTiming::current;
             const double update = (updated - frameStart) * 1000;

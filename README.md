@@ -4,11 +4,13 @@
 
 ## 依赖：独立引擎仓库 Feather2D
 
-本仓库只包含游戏层与资源，引擎已拆分为独立仓库 **Feather2D**（当前要求 Feather2D 2.3，C++26）。配置时会按以下顺序查找引擎：
+本仓库只包含游戏层与资源，当前使用 **Feather2D 2.5+**（C++26）。游戏通过引擎管理窗口、输入、计时、渲染和音频。配置时按以下顺序查找引擎。
 
 1. `-DFEATHER2D_DIR=<路径>` 显式指定
-2. 本仓库内的 `external/Feather2D`（推荐作为 git submodule）
+2. 本仓库内包含 `src/Core/Window.h` 的 `external/Feather2D` 子模块
 3. 与 `SuperMario` 同级的 `../Feather2D`
+
+旧子模块缺少窗口接口时，可运行 `cmake -S . -B cmake-build-debug -DFEATHER2D_DIR=../Feather2D` 指定同级新版引擎。本工程仍保留单机玩法，联机示例见同级项目 `NeighborDuel`。
 
 也支持通过 CMake FetchContent 自动拉取：
 

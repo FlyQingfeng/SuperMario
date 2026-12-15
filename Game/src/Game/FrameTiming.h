@@ -1,7 +1,7 @@
 #pragma once
 
 #ifdef GAME_DEBUG
-#include "raylib.h"
+#include "Core/Window.h"
 
 // 主线程只记录耗时，不在物理循环里输出日志。
 namespace FrameTiming {
@@ -15,8 +15,8 @@ inline Frame current;
 
 struct Timer {
     double &total;
-    double start = GetTime();
-    ~Timer() { total += (GetTime() - start) * 1000; }
+    double start = Feather2D::getTime();
+    ~Timer() { total += (Feather2D::getTime() - start) * 1000; }
 };
 }
 #define TIME_PHASE(field) FrameTiming::Timer field##Timer{FrameTiming::current.field}

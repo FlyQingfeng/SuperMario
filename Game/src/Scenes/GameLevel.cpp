@@ -1,4 +1,5 @@
 #include "GameLevel.h"
+#include "Physics/PhysicsWorld2D.h"
 #include "Game/FrameTiming.h"
 #include "Audio/AudioManager.h"
 #include "Input/InputManager.h"
@@ -272,7 +273,7 @@ void GameLevel::updateMushrooms() {
         auto old = r;
         r.x += m.vx * tick;
         for (auto &b : blocks) {
-            if (b.kind == Broken || b.kind == Lift || !CheckCollisionRecs(r, b.rect))
+            if (b.kind == Broken || b.kind == Lift || !Feather2D::PhysicsWorld2D::overlaps(r, b.rect))
                 continue;
             if (old.x + old.width <= b.rect.x || old.x >= b.rect.x + b.rect.width) {
                 r.x = m.vx > 0 ? b.rect.x - r.width : b.rect.x + b.rect.width;
@@ -290,7 +291,7 @@ void GameLevel::updateMushrooms() {
                 m.vy = 0;
             }
         }
-        if (CheckCollisionRecs(r, bounds())) {
+        if (Feather2D::PhysicsWorld2D::overlaps(r, bounds())) {
             score += 1000;
             pendingGrowth = !hero.isBig();
             sound.PlaySound("grow");
@@ -309,7 +310,7 @@ void GameLevel::updateMushrooms() {
     auto head = bounds();
     head.y -= 42;
     for (auto &b : blocks)
-        if (b.kind != Broken && CheckCollisionRecs(head, b.rect))
+        if (b.kind != Broken && Feather2D::PhysicsWorld2D::overlaps(head, b.rect))
             return;
     hero.setBig(true);
     protection = .55f;
@@ -344,7 +345,7 @@ void GameLevel::step(int dir, bool jump, bool held, bool run, bool down) {
         }
     }
     for (auto &c : money)
-        if (c.x >= 0 && CheckCollisionRecs(p, {c.x, c.y, 32, 40})) {
+        if (c.x >= 0 && Feather2D::PhysicsWorld2D::overlaps(p, {c.x, c.y, 32, 40})) {
             collect(c);
             c.x = -1;
         }
@@ -357,7 +358,7 @@ void GameLevel::step(int dir, bool jump, bool held, bool run, bool down) {
                 continue;
             for (int i = 0; i < 6; i++) {
                 float angle = seconds * 2 + e.origin;
-                if (CheckCollisionRecs(p, {e.origin + 17 * i * std::cos(angle),
+                if (Feather2D::PhysicsWorld2D::overlaps(p, {e.origin + 17 * i * std::cos(angle),
                                            e.rect.y + 36 + 17 * i * std::sin(angle), 14, 14})) {
                     hurt();
                     return;
@@ -367,7 +368,7 @@ void GameLevel::step(int dir, bool jump, bool held, bool run, bool down) {
         }
         if (e.type != 3)
             e.rect.x = e.origin + 65 * std::sin(seconds * 1.7f + e.origin);
-        if (!CheckCollisionRecs(p, e.rect))
+        if (!Feather2D::PhysicsWorld2D::overlaps(p, e.rect))
             continue;
         if (e.type < 3 && hero.velocityY() > 0 && old.y + old.height <= e.rect.y + 5) {
             e.dead = true;

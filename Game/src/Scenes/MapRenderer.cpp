@@ -1,7 +1,9 @@
 #include "GameLevel.h"
+#include "Core/Window.h"
 #include "Graphics/Renderer.h"
 #include "Resource/ResourceManager.h"
 #include "Art.h"
+#include <format>
 #include <cmath>
 #include <algorithm>
 
@@ -50,7 +52,7 @@ void GameLevel::render() {
     for (auto &m : mushrooms) {
         sprite(*art->items, {0, 0, 16, 16}, m.rect);
         if (debug)
-            DrawRectangleLinesEx(m.rect, 2, MAGENTA);
+            Feather2D::Renderer::DrawRectangleLinesEx(m.rect, 2, MAGENTA);
     }
     for (auto &b : blocks) {
         if (b.kind == Broken)
@@ -68,7 +70,7 @@ void GameLevel::render() {
             for (int j = 0; j < r.width; j += 43)
                 sprite(*art->items, {64, 64, 16, 8}, {r.x + j, r.y, 43, 20});
         if (debug)
-            DrawRectangleLinesEx(r, 2, LIME);
+            Feather2D::Renderer::DrawRectangleLinesEx(r, 2, LIME);
     }
     for (auto c : money)
         if (c.x >= a.left && c.x < a.right)
@@ -84,7 +86,7 @@ void GameLevel::render() {
         if (e.type == 4) {
             for (int i = 0; i < 6; i++) {
                 float angle = seconds * 2 + e.origin;
-                DrawCircle(int(e.origin + 7 + 17 * i * std::cos(angle)),
+                Feather2D::Renderer::DrawCircle(int(e.origin + 7 + 17 * i * std::cos(angle)),
                            int(r.y + 43 + 17 * i * std::sin(angle)), 8, ORANGE);
             }
         } else {
@@ -98,12 +100,12 @@ void GameLevel::render() {
             sprite(*art->enemies, src, r);
         }
         if (debug)
-            DrawRectangleLinesEx(r, 2, RED);
+            Feather2D::Renderer::DrawRectangleLinesEx(r, 2, RED);
     }
     if (finish >= a.left && finish <= a.right) {
         if (stage != 3) {
-            DrawRectangle(int(finish), 80, 5, 416, GREEN);
-            DrawCircle(int(finish) + 2, 80, 10, LIME);
+            Feather2D::Renderer::DrawRectangle(int(finish), 80, 5, 416, GREEN);
+            Feather2D::Renderer::DrawCircle(int(finish) + 2, 80, 10, LIME);
             sprite(*art->items, {128, 32, 16, 16}, {finish - 42, 96, 43, 43});
         } else
             sprite(*art->items, {96, 0, 16, 16}, {finish, 324, 42, 42});
@@ -111,27 +113,27 @@ void GameLevel::render() {
     if (debug) {
         for (auto &portal : portals) {
             if (portal.down)
-                DrawRectangleLinesEx({portal.x - 36, portal.targetY - 20, 72, 20}, 3, SKYBLUE);
+                Feather2D::Renderer::DrawRectangleLinesEx({portal.x - 36, portal.targetY - 20, 72, 20}, 3, SKYBLUE);
             else
-                DrawRectangleLinesEx({portal.x - 14, portal.targetY, 28, 85}, 3, SKYBLUE);
+                Feather2D::Renderer::DrawRectangleLinesEx({portal.x - 14, portal.targetY, 28, 85}, 3, SKYBLUE);
         }
     }
     if (protection <= .55f || int(protection * 14) % 2 == 0)
         hero.render();
     if (debug)
-        DrawRectangleLinesEx(bounds(), 2, YELLOW);
+        Feather2D::Renderer::DrawRectangleLinesEx(bounds(), 2, YELLOW);
     Feather2D::Renderer::EndMode2D();
     Feather2D::Renderer::BeginMode2D({{}, {}, 0, 3});
-    DrawRectangle(0, 0, 400, 19, Fade(ink, .73f));
-    label(TextFormat("得分 %06d", score), 50, 4);
-    label(TextFormat("金币 %02d", coins), 123, 4, gold);
-    label(TextFormat("世界 1 - %d", stage + 1), 202, 4);
-    label(TextFormat("失误 %d", falls), 271, 4);
-    label(TextFormat("%02d:%02d", int(seconds) / 60, int(seconds) % 60), 332, 4);
+    Feather2D::Renderer::DrawRectangle(0, 0, 400, 19, Feather2D::Renderer::Fade(ink, .73f));
+    label(std::format("得分 {:06d}", score), 50, 4);
+    label(std::format("金币 {:02d}", coins), 123, 4, gold);
+    label(std::format("世界 1 - {}", stage + 1), 202, 4);
+    label(std::format("失误 {}", falls), 271, 4);
+    label(std::format("{:02d}:{:02d}", int(seconds) / 60, int(seconds) % 60), 332, 4);
     if (debug) {
-        DrawRectangle(0, 20, 400, 16, Fade(ink, .85f));
-        label(TextFormat("X %.0f   Y %.0f    区域 %d   碰撞体 %d   FPS %d", bounds().x, bounds().y, area,
-                         blockCount(), GetFPS()),
+        Feather2D::Renderer::DrawRectangle(0, 20, 400, 16, Feather2D::Renderer::Fade(ink, .85f));
+        label(std::format("X {:.0f}   Y {:.0f}    区域 {}   碰撞体 {}   FPS {}", bounds().x, bounds().y, area,
+                         blockCount(), Feather2D::getFPS()),
               200, 23, mint);
     }
     Feather2D::Renderer::EndMode2D();

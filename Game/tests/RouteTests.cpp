@@ -1,5 +1,6 @@
 #include "Scenes/GameLevel.h"
 #include "Utils/FileUtils.h"
+#include "Logger.h"
 #include <cmath>
 #include <cstdio>
 #include <memory>
@@ -15,7 +16,7 @@
 
 int main(int argc, char **argv) {
     CHECK(argc >= 2);
-    SetTraceLogLevel(LOG_ERROR);
+    Feather2D::setTraceLogLevel(LOG_ERROR);
     GameLevel level;
     constexpr int floors[] = {538, 540, 538, 280};
     for (int index = 0; index < 4; index++) {

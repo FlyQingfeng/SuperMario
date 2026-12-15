@@ -2,6 +2,7 @@
 #include "FrameTiming.h"
 #include "Feather2D.h"
 #include "Scenes/Art.h"
+#include <format>
 #include <fstream>
 #include <algorithm>
 #include <cstdlib>
@@ -14,8 +15,7 @@ static auto &audio = Feather2D::AudioManager::Instance();
 static auto &input = Feather2D::InputManager::Instance();
 
 bool SuperMarioGame::initialize() {
-    SetExitKey(KEY_NULL);
-    std::string root = std::string(GetApplicationDirectory()) + "/assets";
+    std::string root = Feather2D::FileUtils::ApplicationDirectory() + "assets";
     if (!Feather2D::FileUtils::Exists(root + "/data/maps/level_1.json"))
         root = ASSETS_PATH;
     for (int i = 0; i < 4; i++) {
@@ -40,14 +40,14 @@ bool SuperMarioGame::initialize() {
         if (!(file >> r.score >> r.best) || r.score < 0 || !std::isfinite(r.best) || r.best < 0)
             break;
     }
-    canvas = LoadRenderTexture(1200, 600);
+    canvas = Feather2D::Renderer::LoadRenderTexture(1200, 600);
     if (!canvas.id) {
         assets.unload();
         return false;
     }
     if (!loadFont(root)) {
         assets.unload();
-        UnloadRenderTexture(canvas);
+        Feather2D::Renderer::UnloadRenderTexture(canvas);
         return false;
     }
     audio.Initialize();
@@ -90,22 +90,22 @@ void SuperMarioGame::start() {
 // 命中检测与绘制使用同一套 400 × 200 布局，避免按钮热区偏移。
 SuperMarioGame::Action SuperMarioGame::buttons(bool draw) {
     Vector2 mouse = input.GetMousePosition();
-    mouse.x *= 400.f / GetScreenWidth();
-    mouse.y *= 200.f / GetScreenHeight();
+    mouse.x *= 400.f / Feather2D::getScreenWidth();
+    mouse.y *= 200.f / Feather2D::getScreenHeight();
     Action hovered = Action::None;
     auto button = [&](Rectangle rect, Action action, const char *text, bool primary = false) {
-        bool hot = CheckCollisionPointRec(mouse, rect);
+        bool hot = Feather2D::PointInRect(mouse, rect);
         if (hot)
             hovered = action;
         if (!draw)
             return;
-        Color face = hot ? GetColor(0xffe894ff) : primary ? gold : GetColor(0x36416aff);
+        Color face = hot ? Feather2D::Renderer::ColorFromRGBA(0xffe894ff) : primary ? gold : Feather2D::Renderer::ColorFromRGBA(0x36416aff);
         bool pressed = hot && input.IsMouseButtonDown(MOUSE_BUTTON_LEFT);
-        DrawRectangleRec({rect.x, rect.y + 1, rect.width, rect.height}, ink);
+        Feather2D::Renderer::DrawRectangleRec({rect.x, rect.y + 1, rect.width, rect.height}, ink);
         if (pressed)
             rect.y += 1;
-        DrawRectangleRec(rect, face);
-        DrawRectangleLinesEx(rect, .6f, hot ? WHITE : Fade(WHITE, .32f));
+        Feather2D::Renderer::DrawRectangleRec(rect, face);
+        Feather2D::Renderer::DrawRectangleLinesEx(rect, .6f, hot ? WHITE : Feather2D::Renderer::Fade(WHITE, .32f));
         int cx = int(rect.x + rect.width / 2), cy = int(rect.y + (rect.height - 10) / 2);
         label(text, cx, cy, hot || primary ? ink : WHITE);
     };
@@ -142,7 +142,7 @@ void SuperMarioGame::update() {
     Action hovered = buttons(false);
     int cursor = hovered == Action::None ? MOUSE_CURSOR_DEFAULT : MOUSE_CURSOR_POINTING_HAND;
     if (cursor != lastCursor) {
-        SetMouseCursor(cursor);
+        Feather2D::Window::setCursor(cursor);
         lastCursor = cursor;
     }
     auto click = input.IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ? hovered : Action::None;
@@ -180,7 +180,7 @@ void SuperMarioGame::update() {
             start();
         break;
     case Screen::Play:
-        if (click == Action::Pause || back || input.IsKeyPressed(KEY_P) || !IsWindowFocused()) {
+        if (click == Action::Pause || back || input.IsKeyPressed(KEY_P) || !Feather2D::Window::isFocused()) {
             screen = Screen::Pause;
             audio.SetMusicVolume(.1f);
             break;
@@ -236,39 +236,39 @@ void SuperMarioGame::menu() {
     Feather2D::Renderer::DrawTexturePro(bg, {0, 0, 448, 224}, {0, 0, 400, 200}, {}, 0, WHITE);
     Feather2D::Renderer::DrawTexturePro(*assets.title, {1, 60, 176, 88}, {119, 5, 162, 81}, {}, 0, WHITE);
     Feather2D::Renderer::DrawTexturePro(*assets.player, {178, 32, 12, 16}, {41, 163, 12, 16}, {}, 0, WHITE);
-    DrawRectangle(92, 90, 216, 83, Fade(ink, .95f));
+    Feather2D::Renderer::DrawRectangle(92, 90, 216, 83, Feather2D::Renderer::Fade(ink, .95f));
     const char *names[] = {"地上世界", "地下通道", "空中平台", "城堡"};
-    label(TextFormat("世界 1 - %d    %s", selected + 1, names[selected]), 200, 96, gold);
+    label(std::format("世界 1 - {}    {}", selected + 1, names[selected]), 200, 96, gold);
     auto record = records[selected];
     if (record.best > 0)
-        label(TextFormat("%d 分   %.2f 秒", record.score, record.best), 200, 109);
+        label(std::format("{} 分   {:.2f} 秒", record.score, record.best), 200, 109);
     else
         label("左右选关", 200, 109);
-    DrawRectangle(0, 179, 400, 21, Fade(ink, .82f));
+    Feather2D::Renderer::DrawRectangle(0, 179, 400, 21, Feather2D::Renderer::Fade(ink, .82f));
     label("A / D 移动    空格跳跃    Shift 加速    S 下管道    Esc 暂停", 200, 184);
 }
 void SuperMarioGame::overlay() {
-    DrawRectangle(0, 0, 400, 200, Fade(ink, .52f));
-    DrawRectangle(74, 44, 252, 112, ink);
-    DrawRectangle(74, 44, 252, 2, mint);
+    Feather2D::Renderer::DrawRectangle(0, 0, 400, 200, Feather2D::Renderer::Fade(ink, .52f));
+    Feather2D::Renderer::DrawRectangle(74, 44, 252, 112, ink);
+    Feather2D::Renderer::DrawRectangle(74, 44, 252, 2, mint);
     if (screen == Screen::Pause) {
         label("游戏暂停", 200, 51, mint, 20);
     } else {
         label(selected == 3 ? "城堡通关" : "本关完成", 200, 48, gold, 18);
-        label(TextFormat("得分 %d    用时 %.2f 秒    失误 %d 次", level.score, level.seconds, level.falls),
+        label(std::format("得分 {}    用时 {:.2f} 秒    失误 {} 次", level.score, level.seconds, level.falls),
               200, 72);
-        label(saveFailed ? "存档失败" : TextFormat("最快成绩   %.2f 秒", records[selected].best), 200, 87,
+        label(saveFailed ? "存档失败" : std::format("最快成绩   {:.2f} 秒", records[selected].best), 200, 87,
               gold);
     }
 }
 void SuperMarioGame::render() {
-    BeginTextureMode(canvas);
-    ClearBackground(ink);
+    Feather2D::Renderer::BeginTextureMode(canvas);
+    Feather2D::Renderer::ClearBackground(ink);
     if (screen != Screen::Menu)
         level.render();
-    BeginMode2D({{}, {}, 0, 3});
+    Feather2D::Renderer::BeginMode2D({{}, {}, 0, 3});
     if (frozen && screen == Screen::Play) {
-        DrawRectangle(95, 38, 210, 16, Fade(ink, .9f));
+        Feather2D::Renderer::DrawRectangle(95, 38, 210, 16, Feather2D::Renderer::Fade(ink, .9f));
         label("F5 继续模拟    F6 单步", 200, 41, gold);
     }
     if (screen == Screen::Menu)
@@ -276,8 +276,8 @@ void SuperMarioGame::render() {
     else if (screen != Screen::Play)
         overlay();
     buttons(true);
-    EndMode2D();
-    EndTextureMode();
+    Feather2D::Renderer::EndMode2D();
+    Feather2D::Renderer::EndTextureMode();
     Feather2D::Renderer::DrawTexturePro(canvas.texture, {0, 0, 1200, -600}, {0, 0, 1200, 600},
                                      {0, 0}, 0, WHITE);
 }
@@ -285,6 +285,6 @@ void SuperMarioGame::shutdown() {
     unloadFont();
     assets.unload();
     audio.Shutdown();
-    UnloadRenderTexture(canvas);
+    Feather2D::Renderer::UnloadRenderTexture(canvas);
 }
 } // namespace Game
